@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 88 82" fill="none" stroke="#9d2617" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75">
+ <defs>
+ <g id="glass">
+  <path d="M30 46L23 69M32 46L25 69M13 70Q23 66 34 76Z" fill="#f8a043"/>
+  <path d="M24 13L52 22Q40 53 27 45Q14 39 24 13Z" fill="#fff5dc"/>
+  <path d="M21 24L48 32Q39 51 27 45Q18 41 21 24Z" fill="#ffad48"/>
+  <path d="M26 26Q23 34 27 40M32 31L38 33M36 23L35 26M31 19L30 20"/>
+  <path d="M23 13Q20 4 12 10Q3 20 19 25L21 17Z" fill="#ffc05c"/>
+  <path d="M20 17L11 15M20 17L13 21M20 17L17 10"/>
+ </g>
+ </defs>
+ <use xlink:href="#glass" transform="translate(-3 2) rotate(-7 26 36)"/>
+ <use xlink:href="#glass" transform="translate(91 2) scale(-1 1) rotate(-7 26 36)"/>
+ <path d="M43 4L44 10M34 5L37 10M54 5L51 10M8 44H16M12 40V48M72 50H80M76 46V54" stroke="#e55d1e"/>
+</svg>

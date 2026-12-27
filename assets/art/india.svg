@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 98" fill="none" stroke="#952c18" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="jharokha">
+      <path fill="#ffefd2" d="M0 9Q0 5 8 1Q16 5 16 9V22H0Z"/>
+      <path d="M4 20V11Q4 8 8 6Q12 8 12 11V20ZM8 7V20M-1 23H17M2 25H14"/>
+    </g>
+    <g id="chhatri">
+      <path d="M8 1V8M5 6H11M-1 15Q0 9 8 8Q16 9 17 15Z" fill="#ffbb61"/>
+      <path d="M-3 15H19L17 18H-1ZM0 18V30H16V18M4 30V23L8 20L12 23V30" fill="#ffe1a9"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#chhatri" x="18" y="11"/>
+      <use xlink:href="#chhatri" x="41" y="4"/>
+      <path d="M14 85V42H36V35H61V85Z" fill="#f7ad6e"/>
+      <use xlink:href="#jharokha" x="17" y="49"/>
+      <use xlink:href="#jharokha" x="41" y="40"/>
+      <path d="M13 46H36M38 39H59M36 42V85M37 70H61M14 78H35M42 85V76H48V85M52 85V76H57V85"/>
+    </g>
+  </defs>
+  <circle cx="119" cy="27" r="14" fill="#ffe0a2" stroke="none"/>
+  <path d="M10 30H18M9 26H25M123 21H146M127 17H152M28 13Q33 12 35 16Q37 12 42 12M126 8Q130 7 132 11Q134 7 138 7" stroke="#d06829"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(160) scale(-1 1)"/>
+  <path d="M60 85V26H100V85Z" fill="#ffc77c"/>
+  <path d="M80 2V9M77 7H83M60 21Q62 12 80 10Q98 12 100 21M72 21Q73 14 80 10Q87 14 88 21" fill="#ffac53"/>
+  <path d="M56 21H104L100 26H60ZM59 56H101V59H59ZM80 61Q95 66 95 74V85H65V74Q65 66 80 61Z" fill="#ffedc9"/>
+  <use xlink:href="#jharokha" x="62" y="28"/><use xlink:href="#jharokha" x="82" y="28"/>
+  <path d="M71 85V75Q71 69 80 66Q89 69 89 75V85M80 66V85M7 85H153M19 89H141M30 93H86M96 93H126"/>
+</svg>

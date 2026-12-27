@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 98" fill="none" stroke="#952c18" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <g id="eave">
+   <path d="M-23 0Q-36 13 -60 12L-52 17H52L60 12Q36 13 23 0Z" fill="#ffb45d"/>
+   <path d="M-45 18V22H45V18M-35 22L-28 33H28L35 22M-42 17L-33 13L-20 1M42 17L33 13L20 1M-12 2L-20 17M12 2L20 17M0 0V17"/>
+  </g>
+ </defs>
+ <path d="M3 67L17 52L23 56L37 31L51 51L58 40L86 58L116 25L130 48L137 39L157 67M29 45L36 40L40 43L43 41M105 39L114 36L117 40L121 35M122 65L131 49M7 28H28M12 23H42M128 16H153M123 20H135" stroke="#e49755"/>
+ <circle cx="103" cy="18" r="10" fill="#ffd180" stroke="none"/>
+ <path d="M80 1V13M78 7H82M75 12H85L90 16H70ZM56 56H104V85H56Z" fill="#ffe5b7"/>
+ <use xlink:href="#eave" transform="translate(80 16) scale(.56)"/>
+ <use xlink:href="#eave" transform="translate(80 34) scale(.78 .68)"/>
+ <use xlink:href="#eave" transform="translate(80 54) scale(1 .83)"/>
+ <path d="M42 72V86M46 72V86M114 72V86M118 72V86M60 85V74M100 85V74M72 85V75H88V85M80 74V85M32 86H128V89H32ZM25 89H135M13 93H147M7 86H20M142 86H152"/>
+ <path d="M16 86V69M10 78Q8 73 16 64Q23 72 22 78Q21 82 16 82Q11 82 10 78M143 86V69M137 78Q135 73 143 64Q150 72 149 78Q148 82 143 82Q138 82 137 78" fill="#ffcc8e"/>
+</svg>

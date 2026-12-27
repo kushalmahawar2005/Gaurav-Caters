@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <defs>
+    <g id="p">
+      <path d="M32 23C26 16 26 8 32 1C38 8 38 16 32 23Z" fill="#eb6725"/>
+      <path d="M32 22Q31 14 32 7Q33 14 32 22" fill="#fff4d4"/>
+      <circle cx="37.7" cy="10.6" r="1.6" fill="#aa2817"/>
+    </g>
+    <g id="q"><use xlink:href="#p"/><use xlink:href="#p" transform="rotate(30 32 32)"/><use xlink:href="#p" transform="rotate(60 32 32)"/></g>
+  </defs>
+  <use xlink:href="#q"/><use xlink:href="#q" transform="rotate(90 32 32)"/><use xlink:href="#q" transform="rotate(180 32 32)"/><use xlink:href="#q" transform="rotate(270 32 32)"/>
+  <circle cx="32" cy="32" r="7.8" fill="#b9301b"/><circle cx="32" cy="32" r="4.9" stroke="#ffda9c" stroke-width="1.2" stroke-dasharray="1 1" fill="none"/><circle cx="32" cy="32" r="2.2" fill="#ffc367"/>
+</svg>

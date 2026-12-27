@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 334 470" stroke="#ffc072" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" fill="none">
+  <defs>
+    <g id="petal">
+      <path d="M0-6C-29-32-19-47-8-48C-5-54 6-54 8-48C26-45 18-21 0-6Z"/>
+      <path stroke-width="1" d="M0-8C-18-34-15-44-10-44M-1-12Q-10-37-6-46M1-9Q-1-35 0-50M1-11Q8-32 5-43M0-8C16-31 16-44 10-45"/>
+    </g>
+    <g id="disk"><use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(45)"/><use xlink:href="#petal" transform="rotate(90)"/><use xlink:href="#petal" transform="rotate(135)"/></g>
+    <g id="flower">
+      <use xlink:href="#disk"/><use xlink:href="#disk" transform="rotate(180)"/>
+      <circle r="12" fill="#6b110e"/><circle r="9.5" stroke-dasharray="1 3"/><circle r="5"/><circle r="1.4" fill="#ffc072"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0C-22-33 11-47 6-71C21-56 32-24 0 0Z"/>
+      <path d="M0 0C-5-28 13-38 6-71M0-4Q-9-21-2-35M2-8Q20-30 11-52M6-8Q23-26 16-44M3-30Q1-33 4-44M7-20L12-31M1-20L-1-29" stroke-width="1.2"/>
+    </g>
+    <g id="lotus">
+      <path d="M0 0C-23-26-6-42 0-62C5-42 23-26 0 0ZM0 0C-1-29 25-29 29-46C35-6 11 0 0 0ZM0 0C1-29-25-29-29-46C-35-6-11 0 0 0Z"/>
+      <path d="M0 0Q-30 9-43-26Q-32-23-19-17M0 0Q30 9 43-26Q32-23 19-17M0 0Q-18 13-29 5M0 0Q18 13 29 5M0 0C23-14 17-21 28-31M0 0C-23-14-17-21-28-31M0-2Q-11-21 0-43Q11-21 0-2ZM0 0V-32" stroke-width="1.1"/>
+      <path d="M-6 3Q0 14 6 3Z" fill="#ffbe63"/>
+    </g>
+  </defs>
+  <path d="M-12 454C75 401 1 330 103 263C191 205 182 121 75 122C-45 122-15 294 54 239C85 215 60 183 43 196C32 205 41 218 47 209M-4 397C9 316 49 274 105 264C219 245 255 192 269 140M-7 295C59 263 62 201 102 186M58 325Q78 301 139 301C207 301 248 360 181 389M81 122C126 127 180 94 185 68M-8 118C24 106 43 60 52 32M109 302C89 316 99 358 141 352M-4 67Q48 97 92 60" stroke-width="2.3"/>
+  <use xlink:href="#leaf" transform="translate(61 309) rotate(29) scale(.54)"/>
+  <use xlink:href="#leaf" transform="translate(62 321) rotate(127) scale(.8)"/>
+  <use xlink:href="#leaf" transform="translate(43 372) rotate(45) scale(.7)"/>
+  <use xlink:href="#leaf" transform="translate(34 403) rotate(62) scale(1.18)"/>
+  <use xlink:href="#leaf" transform="translate(19 422) rotate(112) scale(.9)"/>
+  <use xlink:href="#leaf" transform="translate(90 303) rotate(62) scale(.69)"/>
+  <use xlink:href="#leaf" transform="translate(167 306) rotate(67) scale(.9)"/>
+  <use xlink:href="#leaf" transform="translate(113 349) rotate(7) scale(.55)"/>
+  <use xlink:href="#leaf" transform="translate(163 198) rotate(52) scale(.98)"/>
+  <use xlink:href="#leaf" transform="translate(158 155) rotate(61) scale(.84)"/>
+  <use xlink:href="#leaf" transform="translate(134 134) rotate(29) scale(.84)"/>
+  <use xlink:href="#leaf" transform="translate(210 221) rotate(98) scale(.96)"/>
+  <use xlink:href="#leaf" transform="translate(248 190) rotate(90) scale(.85)"/>
+  <use xlink:href="#leaf" transform="translate(64 122) rotate(-20) scale(.79)"/>
+  <use xlink:href="#leaf" transform="translate(107 119) rotate(3) scale(.7)"/>
+  <use xlink:href="#leaf" transform="translate(8 111) rotate(64) scale(.65)"/>
+  <use xlink:href="#leaf" transform="translate(138 252) rotate(107) scale(.94)"/>
+  <use xlink:href="#leaf" transform="translate(163 243) rotate(23) scale(.8)"/>
+  <use xlink:href="#leaf" transform="translate(38 261) rotate(50) scale(.76)"/>
+  <use xlink:href="#leaf" transform="translate(16 283) rotate(102) scale(.57)"/>
+  <use xlink:href="#flower" transform="translate(108 180) rotate(15) scale(.82)"/>
+  <use xlink:href="#flower" transform="translate(173 394) rotate(-20) scale(.82)"/>
+  <use xlink:href="#flower" transform="translate(263 99) rotate(4) scale(.96)"/>
+  <use xlink:href="#lotus" transform="translate(46 42) rotate(30) scale(.85)"/>
+  <use xlink:href="#lotus" transform="translate(186 71) rotate(14)"/>
+  <use xlink:href="#lotus" transform="translate(242 300) rotate(81) scale(.74)"/>
+  <path d="M253 261C229 269 215 305 245 317M-5 366Q54 336 21 307M127 229Q143 206 146 198M185 373Q209 350 190 334"/>
+  <g fill="#ffc072" stroke="none"><circle r="3.2" cx="19" cy="305"/><circle r="3.1" cx="92" cy="60"/><circle r="3" cx="142" cy="351"/><circle r="3" cx="255" cy="259"/><circle r="3.1" cx="188" cy="331"/><circle r="3" cx="269" cy="238"/><circle r="2" cx="275" cy="232"/><circle r="2" cx="279" cy="241"/><circle r="2.4" cx="146" cy="222"/></g>
+</svg>
