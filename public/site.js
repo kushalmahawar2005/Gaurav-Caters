@@ -113,7 +113,9 @@ if (serviceNav) {
   }));
   // Keep the service selector in view when arriving through a link on another page.
   if (links.some(link => link.hash === location.hash)) {
-    window.addEventListener('load', () => browse.scrollIntoView({ behavior: 'instant' }), { once: true });
+    const scrollToService = () => browse.scrollIntoView({ behavior: 'instant' });
+    if (document.readyState === 'complete') scrollToService();
+    else window.addEventListener('load', scrollToService, { once: true });
   }
 }
 
