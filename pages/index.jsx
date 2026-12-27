@@ -1,3 +1,4 @@
+import { HomeEvents, HomeMenu, HomePlanning } from "../components/HomeExtras";
 import SiteLayout from "../components/SiteLayout";
 
 export default function HomePage() {
@@ -109,6 +110,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        <HomeMenu />
+
         <section className="signature" aria-labelledby="signature-heading">
           <div className="signature-photo">
             <img src="assets/images/moti-roti.webp" alt="A thick Moti Roti browning on a tawa" width="1280" height="1024" loading="lazy" />
@@ -145,6 +148,8 @@ export default function HomePage() {
             <a className="text-link" href="journey.html">Read our story <svg className="icon" aria-hidden="true"><use href="#arrow" /></svg></a>
           </div>
         </section>
+        <HomeEvents />
+        <HomePlanning />
       </main>
     </SiteLayout>
   );

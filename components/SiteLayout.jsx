@@ -115,9 +115,10 @@ export default function SiteLayout({ page, title, description, children }) {
         </div>
       </dialog>
 
-      <dialog className="viewer" aria-label="Gallery">
+      <dialog className="viewer" aria-labelledby="viewer-title">
         <div className="viewer-inner">
           <div className="viewer-bar">
+            <h2 id="viewer-title">Gallery</h2>
             <div className="viewer-sets" role="group" aria-label="Photo collection">
               <button data-set="cuisine" type="button">Food &amp; service</button>
               <button data-set="events" type="button">Event archive</button>
@@ -130,12 +131,12 @@ export default function SiteLayout({ page, title, description, children }) {
             <img src="assets/images/food.webp" alt="Rajasthani thali" loading="lazy" />
             <button className="circle" type="button" aria-label="Next photo" data-shift="1"><svg className="icon" aria-hidden="true"><use href="#arrow" /></svg></button>
           </div>
-          <div className="filmstrip" role="group" aria-label="Select a photo"></div>
           <div className="viewer-caption" aria-live="polite" aria-atomic="true">
-            <span className="viewer-number"></span>
             <div><h2>Rajasthani thali</h2><p>Food &amp; service</p></div>
-            <a href="assets/images/food.webp" target="_blank" rel="noopener" aria-label="Open full-size image in a new tab"><svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <span className="viewer-number"></span>
+            <a href="assets/images/food.webp" target="_blank" rel="noopener" aria-label="Open full-size image in a new tab"><span>Full size</span><svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
           </div>
+          <div className="filmstrip" role="group" aria-label="Select a photo"></div>
         </div>
       </dialog>
       <Script src="/site.js" strategy="afterInteractive" />
