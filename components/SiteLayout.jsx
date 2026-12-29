@@ -1,7 +1,9 @@
 import Head from "next/head";
 import Script from "next/script";
+import { HospitalityCloche, HospitalityDecoration } from "./HospitalityArt";
+import OccasionPicker from "./OccasionPicker";
 
-export default function SiteLayout({ page, title, description, children }) {
+export default function SiteLayout({ page, title, description, children, showContactIntro = true }) {
   return (
     <>
       <Head>
@@ -17,26 +19,40 @@ export default function SiteLayout({ page, title, description, children }) {
       <header className="masthead">
         <div className="wrap masthead-inner">
           <a className="brand" href="index.html" aria-label="Gaurav Caters home"><img src="assets/gaurav-caters.svg" width="148" height="63" alt="Gaurav Caters" /></a>
-          <nav className="navigation" id="navigation" aria-label="Main">
-            <a href="index.html" aria-current={page === "home" ? "page" : undefined}>Home</a>
-            <a href="services.html" aria-current={page === "services" ? "page" : undefined}>Services</a>
-            <a href="journey.html" aria-current={page === "journey" ? "page" : undefined}>Our Journey</a>
-            <a href="journey.html#gallery" data-gallery="cuisine">Gallery</a>
-            <a href="#contact">Contact</a>
+          <nav className="navigation" id="navigation" data-page={page} aria-label="Main">
+            <a href="index.html" data-nav-section="home" aria-current={page === "home" ? "page" : undefined}><span>Home</span></a>
+            <a href="services.html" data-nav-section="services" aria-current={page === "services" ? "page" : undefined}><span>Services</span></a>
+            <a href="journey.html" data-nav-section="journey" aria-current={page === "journey" ? "page" : undefined}><span>Our Journey</span></a>
+            <a href={page === "home" ? "#gallery" : "index.html#gallery"} data-nav-section="gallery"><span>Gallery</span></a>
+            <a href="#contact" data-nav-section="contact"><span>Contact</span></a>
+            <span className="navigation-current-thread" aria-hidden="true" hidden />
           </nav>
-          <a className="button primary" data-plan="" href="mailto:Caters.Gaurav@gmail.com">Plan an Event <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
+          <a className="button" data-plan="" href="mailto:Caters.Gaurav@gmail.com" aria-haspopup="dialog">
+            <svg className="cloche" viewBox="0 0 40 32" aria-hidden="true">
+              <g className="cloche-cover">
+                <circle cx="20" cy="4" r="1.8" />
+                <path d="M20 6v1M4 23a16 16 0 0 1 32 0H4Zm5-4q2-6 8-8" />
+              </g>
+              <path d="M1 26h38l-4 4H5Z" />
+            </svg>
+            Plan an Event
+            <svg className="chevron" viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" /></svg>
+          </a>
           <button className="menu-trigger" type="button" aria-label="Open menu" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
         </div>
       </header>
       {children}
       <footer id="contact" className="footer" aria-label="Contact Gaurav Caters">
-        <div className="contact-intro">
+        {showContactIntro && <div className={page === "home" ? "contact-intro hospitality-cta" : "contact-intro"}>
+          {page === "home" && <HospitalityDecoration />}
           <div className="centered wrap">
             <div className="eyebrow"><i aria-hidden="true"></i>Get in touch</div>
             <h2>Let’s plan <em>your event.</em></h2>
-            <a className="button primary" data-plan="" href="mailto:Caters.Gaurav@gmail.com">Plan an Event <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
+            <a className={page === "home" ? "button primary enquiry-action" : "button primary"} data-plan="" href="mailto:Caters.Gaurav@gmail.com" aria-haspopup={page === "home" ? "dialog" : undefined}>
+              {page === "home" ? <><HospitalityCloche /><span>Plan an Event</span></> : "Plan an Event"} <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg>
+            </a>
           </div>
-        </div>
+        </div>}
         <div className="wrap">
           <div className="contact-details">
             <div className="footer-brand">
@@ -69,11 +85,13 @@ export default function SiteLayout({ page, title, description, children }) {
         </div>
       </footer>
 
-      <dialog className="planner" aria-labelledby="plan-title">
-        <div className="planner-inner">
-          <button className="close" type="button" aria-label="Close enquiry" data-close=""><svg className="icon" aria-hidden="true"><use href="#close" /></svg></button>
+      <dialog className="planner royal-planner" aria-labelledby="occasion-picker-title">
+        <button className="close occasion-dismiss" type="button" aria-label="Close occasion selection" data-close="" autoFocus><svg className="icon" aria-hidden="true"><use href="#close" /></svg></button>
+        <div className="occasion-scroll">
+        <OccasionPicker />
+        <div className="planner-inner" id="planner-details" hidden>
           <div className="eyebrow"><i aria-hidden="true"></i>Gaurav Caters</div>
-          <h2 id="plan-title">Plan an <em>event.</em></h2>
+          <h2 id="plan-title" tabIndex={-1}>Plan an <em>event.</em></h2>
           <p>Prepare an enquiry in your email app.</p>
           <form id="enquiry">
             <label>Occasion
@@ -113,6 +131,7 @@ export default function SiteLayout({ page, title, description, children }) {
           </form>
           <p className="enquiry-note">Prefer to call? <a href="tel:+919413135491">+91 94131 35491</a></p>
         </div>
+        </div>
       </dialog>
 
       <dialog className="viewer" aria-labelledby="viewer-title">
@@ -128,8 +147,15 @@ export default function SiteLayout({ page, title, description, children }) {
           </div>
           <div className="viewer-stage">
             <button className="circle" type="button" aria-label="Previous photo" data-shift="-1"><svg className="icon left" aria-hidden="true"><use href="#arrow" /></svg></button>
-            <img src="assets/images/food.webp" alt="Rajasthani thali" loading="lazy" />
+            <div className="viewer-photo-area">
+              <img src="assets/images/food.webp" alt="Rajasthani thali" loading="lazy" />
+            </div>
             <button className="circle" type="button" aria-label="Next photo" data-shift="1"><svg className="icon" aria-hidden="true"><use href="#arrow" /></svg></button>
+            <div className="viewer-zoom" role="group" aria-label="Clipping magnification" hidden>
+              <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
+              <output aria-label="Clipping zoom">100%</output>
+              <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+            </div>
           </div>
           <div className="viewer-caption" aria-live="polite" aria-atomic="true">
             <div><h2>Rajasthani thali</h2><p>Food &amp; service</p></div>

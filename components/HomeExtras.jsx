@@ -1,69 +1,67 @@
+import { InvitationEnvelope } from "./HospitalityArt";
+
 const menu = [
-  { name: "Rajasthani classics", detail: "Dal, baati and thick Moti Roti from Bijainagar Dhaba.", href: "services.html#dhaba" },
-  { name: "South Indian counters", detail: "Crisp dosas prepared on the griddle during your event.", href: "services.html#counters" },
-  { name: "Fruit and mocktails", detail: "Fresh fruit displays and chilled drinks for your guests.", href: "services.html#counters" },
+  {
+    name: "Rajasthani Classics", detail: "Dal, baati and thick Moti Roti from Bijainagar Dhaba.", href: "services.html#dhaba",
+    art: "rajasthani-thali", photo: "food", position: 0, alt: "Rajasthani thali with bowls of dal and vegetables, baati, rice and flatbread",
+  },
+  {
+    name: "South Indian Counters", detail: "Crisp dosas prepared on the griddle during your event.", href: "services.html#counters",
+    art: "south-indian-dosa", photo: "counters", position: 2, alt: "A chef lifts a crisp rolled dosa on a live griddle beside three chutneys",
+  },
+  {
+    name: "Fruit & Mocktails", detail: "Fresh fruit displays and chilled drinks for your guests.", href: "services.html#counters",
+    art: "fruit-mocktails", photo: "service", position: 1, alt: "A server carries saffron and pomegranate mocktails on a brass tray",
+  },
 ];
 
-const eventPhotos = [
-  { file: "mauritius", title: "Donear Group wedding", location: "Mauritius", alt: "Mukesh Khanna seated with wedding guests", width: 1440, height: 810 },
-  { file: "ahmedabad", title: "Red Earth Garden", location: "Ahmedabad", alt: "Chef Ajay Chopra with a member of the catering team", width: 768, height: 1280 },
-  { file: "jaipur", title: "Shri Jagmahal Resort", location: "Jaipur", alt: "Harji Lal Atal with a guest at a family wedding", width: 900, height: 1600 },
-];
+function CulinaryDirection() {
+  return (
+    <svg className="culinary-direction" width="38" height="18" viewBox="0 0 38 18" aria-hidden="true" fill="none">
+      <path d="m2 9 3-3 3 3-3 3Z" fill="var(--culinary-gold)" />
+      <path className="culinary-direction-stem" d="M9 9h23" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+      <path d="m27 4 5 5-5 5" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function HomeMenu() {
   return (
     <section className="home-menu" aria-labelledby="home-menu-title">
       <div className="wrap home-menu-grid">
-        <div className="home-menu-copy reveal">
+        <div className="culinary-heading">
           <div className="eyebrow"><i aria-hidden="true"></i>Pure vegetarian</div>
           <h2 id="home-menu-title">What’s on <em>the menu</em></h2>
-          <ul>
-            {menu.map(({ name, detail, href }) => (
-              <li key={name}>
-                <a href={href}>
-                  <div><h3>{name}</h3><p>{detail}</p></div>
-                  <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg>
-                </a>
-              </li>
+        </div>
+        <a className="culinary-gallery" href="assets/images/food.webp" data-gallery="cuisine" data-position="0" aria-haspopup="dialog" aria-label="Open food gallery: Rajasthani Classics">
+          <span className="culinary-plate">
+            {menu.map(({ photo, position, alt }, index) => (
+              <img key={photo} className={index === 0 ? "culinary-photo is-shown" : "culinary-photo"} src={`assets/images/${photo}.webp`}
+                alt={alt} data-position={position} aria-hidden={index !== 0} loading="lazy" decoding="async" />
             ))}
-          </ul>
-          <a className="text-link" data-plan="Food catering" href="mailto:Caters.Gaurav@gmail.com">
-            Plan your menu <svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>
-          </a>
-        </div>
-        <a className="home-menu-image reveal" href="assets/images/hero-live.webp" data-gallery="cuisine" data-position="5">
-          <img src="assets/images/hero-live.webp" width="1881" height="836" loading="lazy" alt="A chef lifts a freshly made jalebi from a live cooking station" />
-          <span>Jalebis at a live counter <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></span>
+          </span>
         </a>
-      </div>
-    </section>
-  );
-}
-
-export function HomeEvents() {
-  return (
-    <section className="home-events" aria-labelledby="home-events-title">
-      <div className="wrap">
-        <div className="section-heading home-events-heading reveal">
-          <div>
-            <div className="eyebrow"><i aria-hidden="true"></i>Event archive</div>
-            <h2 id="home-events-title">From the <em>guest table</em></h2>
-          </div>
-          <a className="text-link" href="journey.html#gallery" data-gallery="events">
-            Browse the archive <svg className="icon" aria-hidden="true"><use href="#grid" /></svg>
-          </a>
-        </div>
-        <div className="home-event-grid">
-          {eventPhotos.map(({ file, title, location, alt, width, height }, index) => (
-            <a className="home-event reveal" key={file} href={`assets/images/${file}.webp`} data-gallery="events" data-position={index}>
-              <img src={`assets/images/${file}.webp`} alt={alt} width={width} height={height} loading="lazy" />
-              <div className="home-event-copy">
-                <div><p>{location}</p><h3>{title}</h3></div>
-                <span className="circle"><svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></span>
+        <ul className="culinary-categories" aria-label="Culinary categories">
+          {menu.map(({ name, detail, href, art }, index) => (
+            <li className="culinary-category" key={name} data-featured={index === 0 ? "" : undefined}>
+              <img className="culinary-illustration" src={`assets/art/culinary/${art}.webp`} alt="" loading="lazy" decoding="async" />
+              <div className="culinary-category-copy">
+                <h3>{name}</h3>
+                <p id={`culinary-detail-${art}`}>{detail}</p>
+                <button type="button" disabled aria-label={name} aria-pressed={index === 0} aria-describedby={`culinary-detail-${art}`} />
               </div>
-            </a>
+              <a className="culinary-category-link" href={href} aria-label={`Explore ${name}`}><CulinaryDirection /></a>
+            </li>
           ))}
-        </div>
+        </ul>
+        <a className="culinary-plan" data-plan="Food catering" href="mailto:Caters.Gaurav@gmail.com" aria-haspopup="dialog">
+          <span className="culinary-cloche" aria-hidden="true">
+            <img className="culinary-serving-plate" src="assets/art/culinary/brass-serving-plate.webp" alt="" width="192" height="80" loading="lazy" />
+            <img className="culinary-cloche-lid" src="assets/art/culinary/brass-cloche-lid.webp" alt="" width="192" height="143" loading="lazy" />
+          </span>
+          <span className="culinary-plan-label">Plan your menu</span>
+          <CulinaryDirection />
+        </a>
       </div>
     </section>
   );
@@ -76,8 +74,8 @@ export function HomePlanning() {
         <div className="eyebrow"><i aria-hidden="true"></i>Before you book</div>
         <h2 id="home-planning-title">Catering <em>questions</em></h2>
         <p>Share the occasion, city and approximate guest count. Choose the services you need and send an enquiry to discuss the menu and availability.</p>
-        <a className="button primary" data-plan="" href="mailto:Caters.Gaurav@gmail.com">
-          Start an enquiry <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg>
+        <a className="button primary enquiry-action" data-plan="" href="mailto:Caters.Gaurav@gmail.com" aria-haspopup="dialog">
+          <InvitationEnvelope /><span>Start an enquiry</span><svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg>
         </a>
       </div>
       <div className="folds reveal">

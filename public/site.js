@@ -12,7 +12,7 @@ function setMenu(open) {
 menuButton.addEventListener('click', event => {
   const open = !menu.classList.contains('opened');
   setMenu(open);
-  if (open && event.detail === 0) menu.querySelector('a').focus();
+  if (open && event.detail === 0) menu.querySelector('a').focus({ preventScroll: true });
 });
 document.addEventListener('click', event => {
   if (!menuButton.contains(event.target)) setMenu(false);
@@ -20,7 +20,7 @@ document.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.classList.contains('opened')) {
     setMenu(false);
-    menuButton.focus();
+    menuButton.focus({ preventScroll: true });
   }
 });
 document.addEventListener('focusin', event => {
@@ -28,8 +28,8 @@ document.addEventListener('focusin', event => {
 });
 matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
 
-// Navigation shared by the manual homepage slides and the gallery.
-function addSlideControls(element, move) {
+// Navigation shared by the homepage carousel and the gallery.
+function addSlideControls(element, move, canSwipe = () => true) {
   element.querySelectorAll('[data-shift]').forEach(button => {
     button.addEventListener('click', () => move(Number(button.dataset.shift)));
   });
@@ -44,10 +44,10 @@ function addSlideControls(element, move) {
   });
   let start;
   element.addEventListener('touchstart', event => {
-    start = event.touches.length === 1 ? event.touches[0] : null;
+    start = canSwipe() && event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
   element.addEventListener('touchend', event => {
-    if (!start) return;
+    if (!start || !canSwipe()) return;
     const end = event.changedTouches[0];
     const distance = start.clientX - end.clientX;
     if (Math.abs(distance) > 48 && Math.abs(distance) > 1.6 * Math.abs(start.clientY - end.clientY)) {
@@ -60,28 +60,186 @@ function addSlideControls(element, move) {
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const hero = document.querySelector('.hero');
 if (hero) {
-  const images = hero.querySelectorAll('.hero-images img');
+  const media = hero.querySelectorAll('.hero-images > .hero-media');
   const title = hero.querySelector('h1');
   const description = hero.querySelector('.hero-copy p');
   const link = hero.querySelector('.primary');
   const counter = hero.querySelector('.count');
+  const archClip = hero.querySelector('#royal-arch-clip path');
+  const archEdge = hero.querySelector('.royal-arch-edge');
+  const playback = hero.querySelector('.hero-playback');
+  const text = [hero.querySelector('.hero-copy'), link.querySelector('span')];
+  const mobilePortrait = matchMedia('(max-width: 480px)');
+  const photoRegion = hero.querySelector('.hero-images');
+  const controls = hero.querySelector('.hero-controls');
   const slides = [
     [title.innerHTML, description.textContent, '#services', 'Explore Services'],
     ['The Art of<br><em>Service.</em>', 'From welcome drinks to the final course, our team takes care of your guests.', 'services.html#service', 'Service Catering'],
-    ['Live Food<br><em>Counters.</em>', 'Fresh dosas and chilled mocktails, prepared to order in front of your guests.', 'services.html#counters', 'Live Counters']
+    ['Live Food<br><em>Counters.</em>', 'Pure vegetarian catering with hot jalebis, crisp dosas and fresh fruit coolers made to order.', 'services.html#counters', 'Explore Live Counters']
   ];
   let current = 0;
-  addSlideControls(hero, direction => {
-    current = (current + direction + slides.length) % slides.length;
+  let busy = false;
+  let timer;
+  let touching = false;
+  let paused = motion.matches;
+  const hover = matchMedia('(hover: hover)');
+  const slideDuration = 10500;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (busy || paused || touching || document.hidden ||
+        (hover.matches && hero.matches(':hover')) || hero.matches(':focus-within')) return;
+    timer = setTimeout(() => {
+      if (document.querySelector('dialog[open]')) schedule();
+      else move(1);
+    }, slideDuration);
+  }
+
+  function updateCopy() {
     const [heading, copy, href, action] = slides[current];
-    images.forEach((image, i) => image.classList.toggle('selected', i === current));
     title.innerHTML = heading;
     description.textContent = copy;
     link.href = href;
     link.querySelector('span').textContent = action;
     counter.firstElementChild.textContent = String(current + 1).padStart(2, '0');
     counter.style.setProperty('--slide', current * 100 + '%');
+    hero.toggleAttribute('data-portrait-slide', current < 2);
+    hero.classList.toggle('hero-live-copy', !!media[current].querySelector('.hero-live-photo'));
+  }
+
+  function reveal() {
+    return new Promise(resolve => {
+      let start;
+      function frame(now) {
+        start ??= now;
+        const progress = motion.matches ? 1 : Math.min((now - start) / 500, 1);
+        const eased = progress * progress * (3 - 2 * progress);
+        // The tall jambs and scalloped crown expand together. The final
+        // boundary lies beyond every corner in both portrait and landscape.
+        const expansion = eased ** 1.65;
+        const transform = `translate(${.63 - .13 * eased} ${.81 + .69 * expansion}) scale(${.20 + 4.30 * expansion} ${.30 + 3.70 * expansion})`;
+        archClip.setAttribute('transform', transform);
+        archEdge.setAttribute('transform', transform);
+        archEdge.style.opacity = .6 * Math.max(0, 1 - eased * 1.65);
+        if (progress < 1) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function move(direction) {
+    if (busy) return;
+    busy = true;
+    clearTimeout(timer);
+    const next = (current + direction + slides.length) % slides.length;
+    const incoming = media[next];
+    const outgoing = media[current];
+    try {
+      // A picture or a video uses the same mask on its media surface.
+      const image = incoming.querySelector('img');
+      if (image) await image.decode();
+      else if (incoming.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      if (!motion.matches) {
+        archClip.setAttribute('transform', 'translate(.63 .81) scale(.20 .30)');
+        archEdge.style.opacity = 0;
+        incoming.classList.add('revealing');
+        const transition = reveal();
+        const copyTransition = text.map(element => element.animate(
+          [{ opacity: 1 }, { opacity: 0 }], { duration: 110, delay: 120, fill: 'forwards', easing: 'ease-in-out' }
+        ));
+        await copyTransition[0].finished;
+        const resizePortrait = mobilePortrait.matches && !motion.matches && (current < 2) !== (next < 2);
+        const previousHeights = resizePortrait
+          ? [hero, photoRegion].map(element => element.getBoundingClientRect().height)
+          : [];
+        const previousControlsTop = resizePortrait ? controls.getBoundingClientRect().top : 0;
+        current = next;
+        updateCopy();
+        if (resizePortrait) {
+          const heights = [hero, photoRegion].map(element => element.getBoundingClientRect().height);
+          const controlOffset = previousControlsTop - controls.getBoundingClientRect().top;
+          const timing = { duration: 240, easing: 'ease-in-out' };
+          [hero, photoRegion].forEach((element, index) => {
+            if (previousHeights[index] !== heights[index]) {
+              element.animate({ height: [`${previousHeights[index]}px`, `${heights[index]}px`] }, timing);
+            }
+          });
+          if (controlOffset) {
+            controls.animate({ translate: [`0 ${controlOffset}px`, '0 0'] }, timing);
+          }
+        }
+        copyTransition.forEach(animation => animation.cancel());
+        if (!motion.matches) text.forEach(element => element.animate(
+          [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-in-out' }
+        ));
+        await transition;
+      } else {
+        current = next;
+        updateCopy();
+      }
+      incoming.classList.add('selected');
+      outgoing.classList.remove('selected');
+    } catch (error) {
+      console.warn('Could not prepare the next banner media.', error);
+    } finally {
+      incoming.classList.remove('revealing');
+      archEdge.style.opacity = 0;
+      busy = false;
+      schedule();
+    }
+  }
+
+  function updatePlayback() {
+    playback.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    playback.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+    hero.querySelector('.hero-copy').setAttribute('aria-live', paused || motion.matches ? 'polite' : 'off');
+    schedule();
+  }
+
+  addSlideControls(hero, move);
+  playback.addEventListener('click', () => {
+    paused = !paused;
+    updatePlayback();
   });
+  ['pointerenter', 'pointerleave', 'focusin'].forEach(event => hero.addEventListener(event, schedule));
+  hero.addEventListener('focusout', () => queueMicrotask(schedule));
+  hero.addEventListener('touchstart', () => {
+    touching = true;
+    schedule();
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(event => {
+    hero.addEventListener(event, () => {
+      touching = false;
+      schedule();
+    });
+  });
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener('change', () => {
+    if (motion.matches) paused = true;
+    updatePlayback();
+  });
+  updatePlayback();
+}
+
+function positionRoyalThread(nav, marker, link) {
+  const bounds = link.querySelector(':scope > span').getBoundingClientRect();
+  if (!bounds.width) {
+    marker.hidden = true;
+    nav.removeAttribute('data-active-thread');
+    return;
+  }
+  const container = nav.getBoundingClientRect();
+  const style = getComputedStyle(link);
+  const width = bounds.width * .8;
+  const x = bounds.left - container.left + nav.scrollLeft - nav.clientLeft + (bounds.width - width) / 2;
+  const y = bounds.bottom - container.top + nav.scrollTop - nav.clientTop - parseFloat(style.getPropertyValue('--thread-offset')) - 2;
+  marker.style.setProperty('--current-thread-width', width + 'px');
+  marker.style.setProperty('--current-thread-x', x + 'px');
+  marker.style.setProperty('--current-thread-y', y + 'px');
+  marker.style.setProperty('--current-diamond', parseFloat(style.fontSize) * .24 + 'px');
+  marker.hidden = false;
+  nav.setAttribute('data-active-thread', '');
 }
 
 // Use ordinary fragment links so a service can be shared and remains accessible without JS.
@@ -90,20 +248,28 @@ if (serviceNav) {
   const links = Array.from(serviceNav.querySelectorAll('a'));
   const services = Array.from(document.querySelectorAll('.feature'));
   const browse = serviceNav.parentElement;
+  const thread = serviceNav.querySelector('.navigation-current-thread');
+  let activeIndex = 0;
+  function measureThread() {
+    positionRoyalThread(serviceNav, thread, links[activeIndex]);
+  }
   function displayService(index) {
+    activeIndex = index;
     links.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
       services[i].hidden = i !== index;
     });
+    measureThread();
   }
   function readFragment() {
     const index = links.findIndex(link => link.hash === location.hash);
     if (index !== -1 || !location.hash) displayService(Math.max(0, index));
   }
-  displayService(0);
-  readFragment();
+  displayService(Math.max(0, links.findIndex(link => link.hash === location.hash)));
   window.addEventListener('hashchange', readFragment);
+  window.addEventListener('resize', measureThread, { passive: true });
+  document.fonts?.ready.then(measureThread);
   links.forEach((link, index) => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -117,38 +283,173 @@ if (serviceNav) {
     if (document.readyState === 'complete') scrollToService();
     else window.addEventListener('load', scrollToService, { once: true });
   }
+
+  function revealServiceOccasion() {
+    const category = document.querySelector('.occasions-list details:target');
+    if (!category) return;
+    category.open = true;
+    requestAnimationFrame(() => {
+      category.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
+    });
+  }
+  window.addEventListener('hashchange', revealServiceOccasion);
+  if (document.readyState === 'complete') revealServiceOccasion();
+  else window.addEventListener('load', revealServiceOccasion, { once: true });
 }
 
 const planner = document.querySelector('.planner');
 const viewer = document.querySelector('.viewer');
+const occasionDialog = document.querySelector('.occasion-detail');
 const form = document.querySelector('#enquiry');
+const plannerChoices = [...planner.querySelectorAll('[data-plan-choice]')];
+const plannerDetails = planner.querySelector('#planner-details');
+const plannerNext = planner.querySelector('.occasion-next');
+const plannerScroll = planner.querySelector('.occasion-scroll');
+let plannerTrigger;
+let occasionTrigger;
+
+function syncOccasionChoice() {
+  const occasion = form.elements.occasion.value;
+  const choice = plannerChoices.find(button => button.dataset.planChoice === occasion);
+  plannerChoices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+  plannerDetails.hidden = !occasion;
+  plannerNext.hidden = !occasion;
+  plannerNext.querySelector('[role="status"]').textContent = choice
+    ? (occasion === 'Other event' ? 'Another occasion selected.' : choice.lastElementChild.textContent + ' selected.')
+    : (occasion ? occasion + ' selected.' : '');
+}
+
+plannerChoices.forEach(button => button.addEventListener('click', () => {
+  form.elements.occasion.value = button.dataset.planChoice;
+  syncOccasionChoice();
+}));
+form.elements.occasion.addEventListener('change', syncOccasionChoice);
+plannerNext.querySelector('a').addEventListener('click', event => {
+  event.preventDefault();
+  const heading = planner.querySelector('#plan-title');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
+});
+planner.addEventListener('close', () => plannerTrigger?.focus({ preventScroll: true }));
+for (const dialog of [planner, occasionDialog].filter(Boolean)) {
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const stops = [...dialog.querySelectorAll('button, a[href], input, select, video[controls]')]
+      .filter(element => !element.matches(':disabled') && element.getClientRects().length);
+    const first = stops[0], last = stops.at(-1);
+    if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+}
 
 const counterFieldset = form.querySelector('.counter-choices');
-const counterMenu = document.querySelector('.counter-menu');
 function updateCounterField() {
   const show = form.elements.service.value === 'Live counters';
   counterFieldset.hidden = !show;
   counterFieldset.disabled = !show;
 }
 form.elements.service.addEventListener('change', updateCounterField);
-if (counterMenu) {
-  const menuChoices = counterMenu.querySelectorAll('input');
-  const formChoices = counterFieldset.querySelectorAll('input');
-  const picked = counterMenu.querySelector('.picked');
-  function syncCounters(from, to) {
-    from.forEach((input, i) => { to[i].checked = input.checked; });
-    const count = counterMenu.querySelectorAll(':checked').length;
-    picked.textContent = count ? count : '';
-  }
-  counterMenu.addEventListener('change', () => syncCounters(menuChoices, formChoices));
-  counterFieldset.addEventListener('change', () => syncCounters(formChoices, menuChoices));
-}
 
 
-for (const dialog of [planner, viewer]) {
+for (const dialog of [planner, viewer, occasionDialog].filter(Boolean)) {
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (dialog === viewer || event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+}
+
+const invitation = document.querySelector('.royal-invitation');
+if (invitation && !motion.matches && 'IntersectionObserver' in window) {
+  const entrance = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    invitation.classList.add('invitation-entered');
+    entrance.disconnect();
+  }, { threshold: .12 });
+  entrance.observe(invitation);
+}
+
+if (invitation) {
+  let press;
+  let feedbackTimer;
+
+  function clearInvitationPress() {
+    clearTimeout(feedbackTimer);
+    press?.card.classList.remove('invitation-pressed');
+    press = null;
+  }
+
+  invitation.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && invitation.hasAttribute('data-touch-input')) {
+      invitation.removeAttribute('data-touch-input');
+    }
+  }, { passive: true });
+
+  invitation.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') {
+      invitation.removeAttribute('data-touch-input');
+      return;
+    }
+    const card = event.target.closest('.invitation-card');
+    if (!card || !event.isPrimary || event.button !== 0) return;
+    clearInvitationPress();
+    invitation.setAttribute('data-touch-input', '');
+    press = { card, id: event.pointerId, x: event.clientX, y: event.clientY };
+    card.classList.add('invitation-pressed');
+  }, { passive: true });
+
+  document.addEventListener('pointermove', event => {
+    if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+      clearInvitationPress();
+    }
+  }, { passive: true });
+
+  document.addEventListener('pointercancel', event => {
+    if (press?.id === event.pointerId) clearInvitationPress();
+  }, { passive: true });
+
+  document.addEventListener('pointerup', event => {
+    if (press?.id !== event.pointerId) return;
+    if (!press.card.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      clearInvitationPress();
+      return;
+    }
+    // Let the existing illustration finish while the occasion details open.
+    feedbackTimer = setTimeout(clearInvitationPress, 1500);
+  }, { passive: true });
+}
+
+if (occasionDialog && invitation) {
+  const panels = [...occasionDialog.querySelectorAll('[data-occasion-panel]')];
+  const scroller = occasionDialog.querySelector('.occasion-detail-scroll');
+  invitation.addEventListener('click', event => {
+    const card = event.target.closest('.invitation-card[data-occasion]');
+    if (!card || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const panel = panels.find(item => item.dataset.occasionPanel === card.dataset.occasion);
+    if (!panel) return;
+    event.preventDefault();
+    invitation.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    card.setAttribute('aria-current', 'true');
+    occasionTrigger = card;
+    panels.forEach(item => { item.hidden = item !== panel; });
+    occasionDialog.setAttribute('aria-labelledby', panel.querySelector('h2').id);
+    occasionDialog.removeAttribute('data-occasion-handoff');
+    occasionDialog.showModal();
+    scroller.scrollTop = 0;
+  });
+  occasionDialog.addEventListener('close', () => {
+    if (!occasionDialog.hasAttribute('data-occasion-handoff')) occasionTrigger?.focus({ preventScroll: true });
+    occasionDialog.querySelectorAll('video').forEach(video => video.pause());
+  });
+  occasionDialog.addEventListener('click', event => {
+    if (!event.target.closest('.occasion-action')) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    occasionDialog.setAttribute('data-occasion-handoff', '');
+    occasionDialog.close();
   });
 }
 
@@ -160,8 +461,10 @@ document.querySelectorAll('[data-plan]').forEach(link => {
     if (link.dataset.plan) form.elements.service.value = link.dataset.plan;
     if (link.dataset.occasion) form.elements.occasion.value = link.dataset.occasion;
     updateCounterField();
+    syncOccasionChoice();
+    plannerTrigger = link;
     planner.showModal();
-    planner.scrollTop = 0;
+    plannerScroll.scrollTop = 0;
   });
 });
 
@@ -214,9 +517,63 @@ const albums = {
   ]
 };
 const photo = viewer.querySelector('.viewer-stage img');
+const photoArea = viewer.querySelector('.viewer-photo-area');
+const zoomTools = viewer.querySelector('.viewer-zoom');
+const zoomButtons = [...zoomTools.querySelectorAll('[data-zoom]')];
+const zoomLevels = [1, 1.5, 2, 3, 4];
+let zoomLevel = 0;
+let clippingDrag;
 const sets = viewer.querySelectorAll('[data-set]');
 const filmstrip = viewer.querySelector('.filmstrip');
 let album, position;
+
+function setClippingZoom(level) {
+  const previous = zoomLevels[zoomLevel];
+  const centerX = (photoArea.scrollLeft + photoArea.clientWidth / 2) / Math.max(photoArea.scrollWidth, 1);
+  const centerY = (photoArea.scrollTop + photoArea.clientHeight / 2) / Math.max(photoArea.scrollHeight, 1);
+  zoomLevel = level;
+  const scale = zoomLevels[level];
+  photoArea.style.setProperty('--viewer-scale', scale);
+  photoArea.toggleAttribute('data-magnified', level > 0);
+  if (level > 0) {
+    photoArea.tabIndex = 0;
+    photoArea.setAttribute('role', 'region');
+    photoArea.setAttribute('aria-label', 'Magnified clipping. Use arrow keys to pan.');
+    photoArea.scrollLeft = (previous === 1 ? .5 : centerX) * photoArea.scrollWidth - photoArea.clientWidth / 2;
+    photoArea.scrollTop = (previous === 1 ? .5 : centerY) * photoArea.scrollHeight - photoArea.clientHeight / 2;
+  } else {
+    photoArea.removeAttribute('tabindex');
+    photoArea.removeAttribute('role');
+    photoArea.removeAttribute('aria-label');
+    photoArea.scrollTo(0, 0);
+  }
+  zoomTools.querySelector('output').value = Math.round(scale * 100) + '%';
+  zoomButtons[0].setAttribute('aria-disabled', String(level === 0));
+  zoomButtons[1].setAttribute('aria-disabled', String(level === zoomLevels.length - 1));
+}
+
+zoomButtons.forEach(button => button.addEventListener('click', () => {
+  if (button.getAttribute('aria-disabled') !== 'true') {
+    setClippingZoom(zoomLevel + Number(button.dataset.zoom));
+  }
+}));
+photoArea.addEventListener('keydown', event => {
+  const offsets = { ArrowLeft: [-48, 0], ArrowRight: [48, 0], ArrowUp: [0, -48], ArrowDown: [0, 48] };
+  if (!zoomLevel || !offsets[event.key]) return;
+  event.stopPropagation();
+  event.preventDefault();
+  photoArea.scrollBy(...offsets[event.key]);
+});
+photoArea.addEventListener('pointerdown', event => {
+  if (!zoomLevel || event.pointerType !== 'mouse' || event.button !== 0) return;
+  clippingDrag = { x: event.clientX, y: event.clientY, left: photoArea.scrollLeft, top: photoArea.scrollTop };
+  photoArea.setPointerCapture(event.pointerId);
+});
+photoArea.addEventListener('pointermove', event => {
+  if (!clippingDrag) return;
+  photoArea.scrollTo(clippingDrag.left + clippingDrag.x - event.clientX, clippingDrag.top + clippingDrag.y - event.clientY);
+});
+photoArea.addEventListener('lostpointercapture', () => { clippingDrag = undefined; });
 
 function makeFilmstrip(name) {
   filmstrip.replaceChildren(...albums[name].map(([file, title], i) => {
@@ -247,6 +604,9 @@ function showPhoto(name, index) {
   const entries = albums[album];
   position = (index + entries.length) % entries.length;
   const [file, title, detail] = entries[position];
+  zoomTools.hidden = name !== 'press';
+  if (name === 'press') photoArea.style.setProperty('--viewer-image-ratio', position === 0 ? 780 / 1040 : 1280 / 622);
+  setClippingZoom(0);
   photo.src = 'assets/images/' + file + '.webp';
   photo.alt = title;
   Array.from(filmstrip.children).forEach((item, i) => {
@@ -268,6 +628,7 @@ function showPhoto(name, index) {
 
 document.querySelectorAll('[data-gallery]').forEach(link => {
   link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
     event.preventDefault();
     showPhoto(link.dataset.gallery, Number(link.dataset.position || 0));
     viewer.showModal();
@@ -276,15 +637,524 @@ document.querySelectorAll('[data-gallery]').forEach(link => {
   });
 });
 sets.forEach(tab => tab.addEventListener('click', () => showPhoto(tab.dataset.set, 0)));
-addSlideControls(viewer, step => showPhoto(album, position + step));
+addSlideControls(viewer, step => showPhoto(album, position + step), () => zoomLevel === 0);
+
+const heritageGallery = document.querySelector('.heritage-gallery');
+if (heritageGallery) {
+  const collection = heritageGallery.querySelector('.gallery-collection');
+  heritageGallery.querySelector('.gallery-show-all').addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    collection.showModal();
+  });
+  collection.addEventListener('click', event => {
+    if (event.target === collection) collection.close();
+  });
+  if ('IntersectionObserver' in window && !motion.matches) {
+    const galleryEntrance = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
+        target.setAttribute('data-gallery-arrived', '');
+        galleryEntrance.unobserve(target);
+      });
+    }, { threshold: .01 });
+    heritageGallery.querySelectorAll('.gallery-heading,.gallery-editorial,.gallery-press-heading,.gallery-press')
+      .forEach(element => galleryEntrance.observe(element));
+  }
+}
+
+// The header follows the page, the visible chapter and the existing gallery dialog.
+const headerThread = menu.querySelector('.navigation-current-thread');
+if (headerThread) {
+  const masthead = menu.closest('.masthead');
+  const page = menu.dataset.page;
+  const isHome = page === 'home';
+  const main = document.querySelector('main');
+  const links = [...menu.querySelectorAll('[data-nav-section]')];
+  const footer = document.getElementById('contact');
+  const gallery = document.getElementById('gallery');
+  // Each homepage boundary starts a range that continues to the next boundary.
+  const landmarks = (isHome ? [
+    ['services', document.getElementById('services')],
+    ['journey', main.querySelector('.dhaba-live')],
+    ['gallery', gallery],
+    ['contact', main.querySelector('.home-planning') || footer],
+  ] : [
+    ['gallery', gallery],
+    ['contact', footer],
+  ]).filter(([, element]) => element);
+  let activeSection;
+  let activeLink;
+  let needsMeasurement = true;
+  let updateFrame = 0;
+  let anchorSection;
+  let anchorTimeout;
+
+  function requestHeaderUpdate() {
+    if (!updateFrame) updateFrame = requestAnimationFrame(updateHeader);
+  }
+
+  function updateHeader() {
+    updateFrame = 0;
+    const probe = masthead.getBoundingClientRect().height + 32;
+    let section = page;
+    for (const [key, element] of landmarks) {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.top <= probe && (isHome || key !== 'gallery' || bounds.bottom > probe)) section = key;
+    }
+    const viewport = document.scrollingElement;
+    const atBottom = viewport.scrollTop > 0 && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2;
+    if (atBottom && (isHome || footer?.getBoundingClientRect().top < innerHeight)) section = 'contact';
+    if (!isHome && viewer.open) section = 'gallery';
+    else if (anchorSection && !atBottom) section = anchorSection;
+
+    const sectionChanged = section !== activeSection;
+    if (sectionChanged) {
+      activeSection = section;
+      activeLink = links.find(link => link.dataset.navSection === section);
+      links.forEach(link => {
+        if (link === activeLink) link.setAttribute('aria-current', section === page ? 'page' : 'location');
+        else link.removeAttribute('aria-current');
+      });
+      needsMeasurement = true;
+    }
+    if (!needsMeasurement || !activeLink) return;
+    needsMeasurement = false;
+
+    positionRoyalThread(menu, headerThread, activeLink);
+  }
+
+  function releaseAnchor() {
+    if (!anchorSection) return;
+    clearTimeout(anchorTimeout);
+    anchorSection = undefined;
+    requestHeaderUpdate();
+  }
+
+  function holdAnchor(section) {
+    releaseAnchor();
+    anchorSection = section;
+    // Native fragment scrolling normally releases this on scrollend.
+    anchorTimeout = setTimeout(releaseAnchor, 900);
+    requestHeaderUpdate();
+  }
+
+  function syncPageAnchor() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (target) holdAnchor(landmarks.find(([, element]) => element.contains(target))?.[0] || page);
+    else requestHeaderUpdate();
+  }
+
+  function measureHeader() {
+    needsMeasurement = true;
+    requestHeaderUpdate();
+  }
+
+  addEventListener('scroll', requestHeaderUpdate, { passive: true });
+  addEventListener('hashchange', isHome ? requestHeaderUpdate : syncPageAnchor);
+  addEventListener('pageshow', measureHeader);
+  addEventListener('resize', measureHeader, { passive: true });
+  addEventListener('wheel', releaseAnchor, { passive: true });
+  addEventListener('touchstart', releaseAnchor, { passive: true });
+  addEventListener('keydown', event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) releaseAnchor();
+  });
+  document.addEventListener('scrollend', () => {
+    releaseAnchor();
+    requestHeaderUpdate();
+  });
+  if (!isHome) new MutationObserver(requestHeaderUpdate).observe(viewer, { attributes: true, attributeFilter: ['open'] });
+  // Pin the requested label for header clicks only. A restored scroll position
+  // can be in a different range than the fragment still present in the URL.
+  menu.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"][data-nav-section]');
+    if (link?.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) holdAnchor(link.dataset.navSection);
+  });
+  if ('ResizeObserver' in window) {
+    const navResize = new ResizeObserver(entries => {
+      if (entries.some(({ target }) => target === menu || target === masthead)) measureHeader();
+      else requestHeaderUpdate();
+    });
+    navResize.observe(menu);
+    navResize.observe(masthead);
+    new Set([main, footer, ...landmarks.map(([, element]) => element)]).forEach(element => {
+      if (element) navResize.observe(element);
+    });
+  }
+  document.fonts?.ready.then(measureHeader);
+  if (isHome) requestHeaderUpdate();
+  else syncPageAnchor();
+}
+
+const homeServices = document.querySelector('.offerings');
+if (homeServices) {
+  const frame = homeServices.querySelector('.service-heritage-frame');
+  let servicePress;
+  let framePulseTimer;
+
+  homeServices.addEventListener('pointerover', event => {
+    homeServices.toggleAttribute('data-service-frame-touch', event.pointerType !== 'mouse');
+  }, { passive: true });
+  homeServices.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') homeServices.removeAttribute('data-service-frame-touch');
+  }, { passive: true });
+
+  homeServices.addEventListener('click', event => {
+    if (!frame || event.target.closest('a, button, input, select, textarea, summary, [contenteditable]')) return;
+    clearTimeout(framePulseTimer);
+    if (frame.classList.contains('service-frame-pulsing')) {
+      for (const animation of frame.getAnimations({ subtree: true })) {
+        if (!animation.animationName?.endsWith('-pulse')) continue;
+        animation.currentTime = 0;
+        animation.play();
+      }
+    } else {
+      frame.classList.add('service-frame-pulsing');
+    }
+    framePulseTimer = setTimeout(() => frame.classList.remove('service-frame-pulsing'), 650);
+  });
+
+  function clearServicePress() {
+    servicePress?.card.classList.remove('service-pressed');
+    servicePress = null;
+  }
+
+  homeServices.addEventListener('pointerdown', event => {
+    const card = event.target.closest('.service-card');
+    if (!card || event.pointerType === 'mouse' || !event.isPrimary || event.button !== 0) return;
+    clearServicePress();
+    servicePress = { card, id: event.pointerId, x: event.clientX, y: event.clientY };
+    card.classList.add('service-pressed');
+  }, { passive: true });
+
+  document.addEventListener('pointermove', event => {
+    if (servicePress?.id === event.pointerId &&
+        Math.hypot(event.clientX - servicePress.x, event.clientY - servicePress.y) > 10) {
+      clearServicePress();
+    }
+  }, { passive: true });
+
+  for (const type of ['pointerup', 'pointercancel']) {
+    document.addEventListener(type, event => {
+      if (servicePress?.id === event.pointerId) clearServicePress();
+    }, { passive: true });
+  }
+}
+
+const culinaryMenu = document.querySelector('.home-menu');
+if (culinaryMenu) {
+  const categories = culinaryMenu.querySelector('.culinary-categories');
+  const rows = [...categories.querySelectorAll('.culinary-category')];
+  const buttons = rows.map(row => row.querySelector('button'));
+  const photos = [...culinaryMenu.querySelectorAll('.culinary-photo')];
+  const galleryLink = culinaryMenu.querySelector('.culinary-gallery');
+  const menuPlan = culinaryMenu.querySelector('.culinary-plan');
+  const hoverInput = matchMedia('(any-hover: hover)');
+  let selected = 0;
+  let displayed = 0;
+  let requested = 0;
+  let transitioning = false;
+  let planFeedback;
+
+  function updatePhotoLink(index) {
+    const photo = photos[index];
+    galleryLink.href = photo.getAttribute('src');
+    galleryLink.dataset.position = photo.dataset.position;
+    galleryLink.setAttribute('aria-label', 'Open food gallery: ' + buttons[index].getAttribute('aria-label'));
+  }
+
+  async function rotatePhotos() {
+    if (transitioning) return;
+    transitioning = true;
+    try {
+      while (requested !== displayed) {
+        const index = requested;
+        const incoming = photos[index];
+        try {
+          await incoming.decode();
+        } catch {
+          if (requested !== index) continue;
+          break;
+        }
+        if (requested !== index) continue;
+
+        const outgoing = photos[displayed];
+        incoming.classList.add('is-incoming');
+        incoming.setAttribute('aria-hidden', 'false');
+        outgoing.setAttribute('aria-hidden', 'true');
+        updatePhotoLink(index);
+
+        const time = { duration: motion.matches ? 120 : 380, easing: 'cubic-bezier(.27,.5,.35,1)' };
+        const enter = motion.matches
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'rotate(-13deg)' }, { opacity: 1, transform: 'rotate(0deg)' }];
+        const exit = motion.matches
+          ? [{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }]
+          : [{ opacity: 1, transform: 'rotate(0deg)' },
+            { opacity: 1, transform: 'rotate(9deg)', offset: .7 },
+            { opacity: 0, transform: 'rotate(14deg)' }];
+        if (typeof incoming.animate === 'function') {
+          await Promise.allSettled([incoming.animate(enter, time).finished, outgoing.animate(exit, time).finished]);
+        }
+        outgoing.classList.remove('is-shown');
+        incoming.classList.replace('is-incoming', 'is-shown');
+        displayed = index;
+      }
+    } finally {
+      transitioning = false;
+    }
+  }
+
+  function featureMenuItem(index) {
+    rows.forEach((row, i) => row.toggleAttribute('data-featured', i === index));
+    requested = index;
+    void rotatePhotos();
+  }
+
+  rows.forEach((row, index) => {
+    const button = buttons[index];
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      selected = index;
+      buttons.forEach((candidate, i) => candidate.setAttribute('aria-pressed', String(i === index)));
+      featureMenuItem(selected);
+    });
+    row.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && hoverInput.matches) featureMenuItem(index);
+    });
+    row.addEventListener('focusin', event => {
+      if (event.target.matches(':focus-visible')) featureMenuItem(index);
+    });
+  });
+  categories.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && hoverInput.matches) featureMenuItem(selected);
+  });
+  categories.addEventListener('focusout', event => {
+    if (!categories.contains(event.relatedTarget)) featureMenuItem(selected);
+  });
+  categories.addEventListener('keydown', event => {
+    const index = buttons.indexOf(event.target);
+    if (index < 0 || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const next = (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next].focus({ preventScroll: true });
+  });
+
+  menuPlan.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' || !event.isPrimary) return;
+    clearTimeout(planFeedback);
+    menuPlan.setAttribute('data-pressed', '');
+  }, { passive: true });
+  menuPlan.addEventListener('pointercancel', () => menuPlan.removeAttribute('data-pressed'));
+  menuPlan.addEventListener('pointerup', () => {
+    if (menuPlan.hasAttribute('data-pressed')) {
+      planFeedback = setTimeout(() => menuPlan.removeAttribute('data-pressed'), 380);
+    }
+  }, { passive: true });
+}
+
+const dhaba = document.querySelector('.dhaba-live');
+if (dhaba) {
+  const discover = dhaba.querySelector('.dhaba-discover');
+  const toggle = dhaba.querySelector('.dhaba-motion-toggle');
+
+  discover.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' && event.isPrimary) discover.setAttribute('data-dhaba-pressed', '');
+  }, { passive: true });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    discover.addEventListener(event, () => discover.removeAttribute('data-dhaba-pressed'), { passive: true });
+  }
+
+  if ('IntersectionObserver' in window) {
+    let visible = false;
+    let paused = false;
+
+    function syncDhabaMotion() {
+      toggle.hidden = motion.matches;
+      toggle.toggleAttribute('data-paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'Resume cooking animations' : 'Pause cooking animations');
+      dhaba.toggleAttribute('data-dhaba-motion', visible && !document.hidden && !motion.matches && !paused);
+    }
+
+    const kitchenVisibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncDhabaMotion();
+    }, { threshold: .08 });
+    kitchenVisibility.observe(dhaba);
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      syncDhabaMotion();
+    });
+    document.addEventListener('visibilitychange', syncDhabaMotion);
+    motion.addEventListener('change', syncDhabaMotion);
+    syncDhabaMotion();
+  }
+}
+
+const royalJourney = document.querySelector('.royal-journey');
+if (royalJourney) {
+  const banner = royalJourney.querySelector('.journey-banner');
+  const watch = banner?.querySelector('.journey-watch');
+  const story = royalJourney.querySelector('#home-journey-story');
+  const route = royalJourney.querySelector('#home-journey-route');
+  const destinationButtons = [...route.querySelectorAll('.journey-destination button')];
+  const destinationDetail = route.querySelector('.journey-destination-detail');
+  const trails = [...route.querySelectorAll('.journey-trail')].map(trail => ({
+    view: trail.querySelector('svg').viewBox.baseVal,
+    segments: [...trail.querySelectorAll('.journey-trail-progress')].map(path => ({ path, length: path.getTotalLength() })),
+    marker: trail.querySelector('.journey-trail-marker'),
+  }));
+  const journeyHover = matchMedia('(any-hover: hover)');
+  let activeDestination = 0;
+  let travelFrame;
+  let travelPause;
+  let detailAnimation;
+  let foldObserver;
+  let pressTimer;
+
+  function revealStory() {
+    if (!story.hasAttribute('data-journey-pending')) return;
+    foldObserver?.disconnect();
+    story.removeAttribute('data-journey-pending');
+    story.setAttribute('data-journey-revealed', '');
+  }
+
+  banner?.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') revealStory();
+  });
+  watch?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !story.hasAttribute('data-journey-pending')) return;
+    event.preventDefault();
+    revealStory();
+  });
+  watch?.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' || !event.isPrimary) return;
+    clearTimeout(pressTimer);
+    watch.setAttribute('data-journey-pressed', '');
+  }, { passive: true });
+  watch?.addEventListener('pointercancel', () => watch.removeAttribute('data-journey-pressed'));
+  watch?.addEventListener('pointerup', () => {
+    if (watch.hasAttribute('data-journey-pressed')) {
+      pressTimer = setTimeout(() => watch.removeAttribute('data-journey-pressed'), 390);
+    }
+  }, { passive: true });
+
+  function showTrail(position) {
+    for (const { view, segments, marker } of trails) {
+      for (const [index, { path }] of segments.entries()) {
+        const fraction = Math.max(0, Math.min(position - index, 1));
+        path.style.strokeDashoffset = 1 - fraction;
+        path.style.opacity = fraction > 0 ? 1 : 0;
+      }
+      const index = Math.min(Math.floor(position), segments.length - 1);
+      const { path, length } = segments[index];
+      const point = path.getPointAtLength((position - index) * length);
+      marker.style.left = point.x / view.width * 100 + '%';
+      marker.style.top = point.y / view.height * 100 + '%';
+    }
+  }
+
+  function selectDestination(index, animateDetail = true) {
+    const changed = activeDestination !== index;
+    activeDestination = index;
+    const button = destinationButtons[index];
+    destinationButtons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+    destinationDetail.querySelector('strong').textContent = button.dataset.country;
+    destinationDetail.querySelector('span').textContent = button.dataset.event;
+    showTrail(index);
+    detailAnimation?.cancel();
+    if (changed && animateDetail && !motion.matches && destinationDetail.animate) {
+      detailAnimation = destinationDetail.animate([{ opacity: .65, translate: '0 3px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 220, easing: 'ease-out' });
+    }
+  }
+
+  function stopTravel() {
+    cancelAnimationFrame(travelFrame);
+    clearTimeout(travelPause);
+  }
+
+  function travelFrom(index) {
+    if (motion.matches || index >= destinationButtons.length - 1) return;
+    let start;
+    function frame(now) {
+      start ??= now;
+      const progress = Math.min((now - start) / 740, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      showTrail(index + eased);
+      if (progress < 1) travelFrame = requestAnimationFrame(frame);
+      else {
+        selectDestination(index + 1);
+        travelPause = setTimeout(() => travelFrom(index + 1), 165);
+      }
+    }
+    travelFrame = requestAnimationFrame(frame);
+  }
+
+  function replayJourney(delay) {
+    stopTravel();
+    selectDestination(0, false);
+    if (!motion.matches) travelPause = setTimeout(() => travelFrom(0), delay);
+  }
+
+  route.querySelector('.journey-replay').addEventListener('click', () => replayJourney(160));
+
+  destinationButtons.forEach((button, index) => {
+    const pick = () => {
+      stopTravel();
+      selectDestination(index);
+    };
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && journeyHover.matches) pick();
+    });
+    button.addEventListener('focus', pick);
+    button.addEventListener('click', pick);
+    button.addEventListener('keydown', event => {
+      const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      destinationButtons[(index + step + destinationButtons.length) % destinationButtons.length].focus();
+    });
+  });
+
+  if ('IntersectionObserver' in window && !motion.matches) {
+    const desktopPointer = banner && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // Reserve the expanded layout so revealing it never moves Gallery or the scroll position.
+    story.setAttribute('data-journey-pending', '');
+    foldObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) revealStory();
+    }, { rootMargin: desktopPointer ? '0px 0px -100px 0px' : '0px' });
+    if (banner && !desktopPointer) foldObserver.observe(banner);
+    // Deep links and a fast swipe can skip the entire introductory banner.
+    foldObserver.observe(story);
+
+    const routeEntrance = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      routeEntrance.disconnect();
+      replayJourney(650);
+    });
+    routeEntrance.observe(route);
+  }
+
+  motion.addEventListener('change', () => {
+    if (!motion.matches) return;
+    revealStory();
+    stopTravel();
+    detailAnimation?.cancel();
+    showTrail(activeDestination);
+  });
+}
 
 // Introduce each section once, without changing the native scrolling behaviour.
 if ('IntersectionObserver' in window && !motion.matches) {
   function countUp(element) {
     const total = Number(element.textContent);
+    const duration = Number(element.dataset.count) || 1120;
     const start = performance.now();
+    element.textContent = '0';
     function render(time) {
-      const progress = motion.matches ? 1 : Math.min(1, Math.max(0, time - start) / 1120);
+      const progress = motion.matches ? 1 : Math.min(1, Math.max(0, time - start) / duration);
       element.textContent = Math.round(total * (1 - (1 - progress) ** 3));
       if (progress < 1) requestAnimationFrame(render);
     }
@@ -299,28 +1169,5 @@ if ('IntersectionObserver' in window && !motion.matches) {
       else target.classList.add('arrived');
     }
   }, { rootMargin: '0px 0px -20px 0px' });
-  document.querySelectorAll('.reveal, [data-count], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro > *, .chapter > *, .section-heading').forEach(node => entrances.observe(node));
-}
-
-const archive = document.querySelector('.event-grid');
-if (archive) {
-  const controls = document.querySelector('.album-controls');
-  const [previous, next] = controls.querySelectorAll('button');
-  const track = controls.querySelector('.album-position');
-  function syncArchive() {
-    const { scrollLeft, scrollWidth, clientWidth } = archive;
-    previous.disabled = scrollLeft < 2;
-    next.disabled = scrollLeft + clientWidth >= scrollWidth - 2;
-    track.style.setProperty('--view', clientWidth * 100 / scrollWidth + '%');
-    track.style.setProperty('--offset', scrollLeft * 100 / scrollWidth + '%');
-  }
-  function shiftCard(step) {
-    const [first, second] = archive.children;
-    archive.scrollBy({ left: step * (second.offsetLeft - first.offsetLeft) });
-  }
-  previous.addEventListener('click', () => shiftCard(-1));
-  next.addEventListener('click', () => shiftCard(1));
-  archive.addEventListener('scroll', syncArchive, { passive: true });
-  window.addEventListener('resize', syncArchive);
-  syncArchive();
+  document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live').forEach(node => entrances.observe(node));
 }

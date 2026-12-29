@@ -4,6 +4,7 @@ export default function ServicesPage() {
   return (
     <SiteLayout
       page="services"
+      showContactIntro={false}
       title="Catering Services & Bijainagar Dhaba® | Gaurav Caters"
       description="Tailored vegetarian menus, professional service, live counters and traditional Rajasthani cooking for weddings, corporate events and private gatherings."
     >
@@ -19,10 +20,11 @@ export default function ServicesPage() {
         <div className="service-book">
           <div className="browse">
             <nav className="section-links wrap" aria-label="Browse services">
-              <a href="#food"><img src="assets/images/food.webp" width="62" height="62" alt="" />Food Catering</a>
-              <a href="#service"><img src="assets/images/service.webp" width="62" height="62" alt="" />Service Catering</a>
-              <a href="#counters"><img src="assets/images/counters.webp" width="62" height="62" alt="" />Live Counters</a>
-              <a href="#dhaba"><img src="assets/images/moti-roti.webp" width="62" height="62" alt="" />Bijainagar Dhaba</a>
+              <a href="#food"><img src="assets/images/food.webp" width="62" height="62" alt="" /><span>Food Catering</span></a>
+              <a href="#service"><img src="assets/images/service.webp" width="62" height="62" alt="" /><span>Service Catering</span></a>
+              <a href="#counters"><img src="assets/images/counters.webp" width="62" height="62" alt="" /><span>Live Counters</span></a>
+              <a href="#dhaba"><img src="assets/images/moti-roti.webp" width="62" height="62" alt="" /><span>Bijainagar Dhaba</span></a>
+              <span className="navigation-current-thread" aria-hidden="true" hidden />
             </nav>
           </div>
           <div className="features wrap">
@@ -93,42 +95,25 @@ export default function ServicesPage() {
           </div>
         </div>
 
-        <section className="counter-menu signature" id="selection" aria-labelledby="counter-heading">
-          <div className="signature-photo"><img src="assets/images/hero-live.webp" width="1881" height="836" loading="lazy" alt="Jalebis being made fresh at a live counter" /></div>
-          <div className="wrap">
-            <div className="signature-copy reveal">
-              <div className="eyebrow"><i aria-hidden="true"></i>Made in front of you</div>
-              <h2 id="counter-heading">Choose your<br /> <em>live counters.</em></h2>
-              <p>Pick the stations you’d like at your event. We’ll include your selection in the enquiry.</p>
-              <fieldset className="counter-choices" aria-label="Live counters">
-                <label><input type="checkbox" value="Rajasthani" />Rajasthani</label>
-                <label><input type="checkbox" value="South Indian" />South Indian</label>
-                <label><input type="checkbox" value="Fresh fruit" />Fresh fruit</label>
-                <label><input type="checkbox" value="Mocktail bar" />Mocktail bar</label>
-              </fieldset>
-              <a className="button outline" data-plan="Live counters" href="mailto:Caters.Gaurav@gmail.com">Plan my counters <span className="picked" aria-live="polite"></span><svg className="icon" aria-hidden="true"><use href="#arrow" /></svg></a>
-            </div>
-          </div>
-        </section>
         <section className="split-list occasions-list wrap" aria-labelledby="occasions-title">
           <div>
             <div className="eyebrow"><i aria-hidden="true"></i>Occasions</div>
             <h2 id="occasions-title">Events we <em>cater</em></h2>
           </div>
           <div className="folds">
-            <details>
+            <details id="cater-weddings-anniversaries">
               <summary><img src="assets/art/wedding.svg" width="48" height="45" alt="" />Weddings &amp; anniversaries</summary>
               <p>Combine a custom vegetarian menu, staffed service and live counters for wedding functions, receptions and anniversary dinners.</p>
             </details>
-            <details>
+            <details id="cater-corporate-events">
               <summary><img src="assets/art/business.svg" width="48" height="45" alt="" />Corporate events &amp; meets</summary>
               <p>Plan a meal around your programme, from a team get-together to a company event with a full buffet and service staff.</p>
             </details>
-            <details>
+            <details id="cater-birthdays-private-parties">
               <summary><img src="assets/art/birthday.svg" width="48" height="45" alt="" />Birthdays &amp; private gatherings</summary>
               <p>Choose a menu for a birthday, kitty party or family get-together. A fruit counter or mocktail bar can also be arranged on its own.</p>
             </details>
-            <details>
+            <details id="cater-religious-events">
               <summary><img src="assets/art/devotion.svg" width="48" height="45" alt="" />Religious programmes</summary>
               <p>From a small gathering to a community meal, we’ll discuss the occasion’s food requirements with you and plan a strictly vegetarian menu.</p>
             </details>

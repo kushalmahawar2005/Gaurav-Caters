@@ -1,0 +1,3 @@
+For Prompt 4, take a screenshot of the final interactive Services page demo in the ChatGPT conversation (the version marked "Royal Arch removed completely"). Use the currently selected Food Catering tab and optionally screenshots of other tabs. You can also attach a screenshot of the original localhost services page.
+
+The approved direction: one focal photograph per active service, image on left and text on right, existing theme and font, circular category thumbnails with animated underlines, subtle image zoom and image reveal, elegant button hover, no Royal Arch or collage. Retain the actual project photographs and content.

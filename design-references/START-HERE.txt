@@ -1,0 +1,11 @@
+GAURAV CATERS — CODEX DESIGN REFERENCES
+
+01-header: Attach 01-approved-header.webp to Prompt 1. Keep the actual wordmark on the LEFT in this approved header; the round Since 1999 seal belongs at the TOP RIGHT of each homepage banner, not in the header. Animate only the round seal by gently enlarging and rotating clockwise on hover.
+
+02-banners: Attach all five files to Prompt 2. 00 is for layout/typography inspiration only, not a fourth banner. The order is 01 A Taste of Tradition, 02 The Art of Service, 03 Live Food Counters. 04 is the existing round seal. These are visual screenshots, not production backgrounds. Use the original separate image assets and recreate text/buttons as live UI. Locate the exact existing image assets in the project; ask before using replacements.
+
+03-typography: Attach both files to Prompt 3. Preserve existing heading font, use preferred visual hierarchy and choose Manrope provisionally for button text (Satoshi alternative).
+
+04-services: See READ-ME.txt. The approved no-arch demo screenshot must be captured from the earlier ChatGPT conversation, as the local preview renderer was unavailable. Existing project photos are sufficient unless a specific asset is missing.
+
+Prompt 5: No attachments needed initially. Codex should test responsive layout and functionality directly on localhost.
