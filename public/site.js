@@ -104,16 +104,34 @@ if (hero) {
   let current = 0;
   let busy = false;
   let timer;
+  let preloadTimer;
   let touching = false;
   let visible = !('IntersectionObserver' in window);
   let paused = motion.matches;
   const hover = matchMedia('(hover: hover)');
   const slideDuration = 10500;
 
+  function loadSlideImage(slide, immediate = false) {
+    const image = slide.querySelector('img');
+    if (image && immediate) image.fetchPriority = 'high';
+    if (!image?.dataset.src) return image;
+    for (const source of slide.querySelectorAll('source[data-srcset]')) {
+      source.srcset = source.dataset.srcset;
+      delete source.dataset.srcset;
+    }
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+    return image;
+  }
+
   function schedule() {
     clearTimeout(timer);
+    clearTimeout(preloadTimer);
     if (!visible || busy || paused || touching || document.hidden ||
         (hover.matches && hero.matches(':hover')) || hero.matches(':focus-within')) return;
+    preloadTimer = setTimeout(() => {
+      if (!document.querySelector('dialog[open]')) loadSlideImage(media[(current + 1) % slides.length]);
+    }, slideDuration - 2500);
     timer = setTimeout(() => {
       if (document.querySelector('dialog[open]')) schedule();
       else move(1);
@@ -157,11 +175,13 @@ if (hero) {
     if (busy) return;
     busy = true;
     clearTimeout(timer);
+    clearTimeout(preloadTimer);
     const next = (current + direction + slides.length) % slides.length;
     const incoming = media[next];
     const outgoing = media[current];
     try {
-      const image = incoming.querySelector('img');
+      // A picture or a video uses the same mask on its media surface.
+      const image = loadSlideImage(incoming, true);
       if (image) await image.decode();
       else if (incoming.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       if (!motion.matches) {
@@ -301,6 +321,7 @@ if (serviceNav) {
     if (index !== -1 || !location.hash) displayService(Math.max(0, index));
   }
   displayService(Math.max(0, indexFromFragment()));
+  browse.parentElement.setAttribute('data-services-ready', '');
   window.addEventListener('hashchange', readFragment);
   window.addEventListener('resize', measureThread, { passive: true });
   document.fonts?.ready.then(measureThread);
@@ -1259,10 +1280,12 @@ if (royalJourney) {
 
   function showTrail(position) {
     for (const { view, segments, marker } of trails) {
-      for (const [index, { path }] of segments.entries()) {
+      for (const [index, segment] of segments.entries()) {
         const fraction = Math.max(0, Math.min(position - index, 1));
-        path.style.strokeDashoffset = 1 - fraction;
-        path.style.opacity = fraction > 0 ? 1 : 0;
+        if (segment.fraction === fraction) continue;
+        segment.fraction = fraction;
+        segment.path.style.strokeDashoffset = 1 - fraction;
+        segment.path.style.opacity = fraction > 0 ? 1 : 0;
       }
       const index = Math.min(Math.floor(position), segments.length - 1);
       const { path, length } = segments[index];
@@ -1371,9 +1394,14 @@ if ('IntersectionObserver' in window && !motion.matches) {
     const duration = Number(element.dataset.count) || 1120;
     const start = performance.now();
     element.textContent = '0';
+    let shown = 0;
     function render(time) {
       const progress = motion.matches ? 1 : Math.min(1, Math.max(0, time - start) / duration);
-      element.textContent = Math.round(total * (1 - (1 - progress) ** 3));
+      const value = Math.round(total * (1 - (1 - progress) ** 3));
+      if (value !== shown) {
+        element.textContent = value;
+        shown = value;
+      }
       if (progress < 1) requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
@@ -1387,6 +1415,6 @@ if ('IntersectionObserver' in window && !motion.matches) {
       else target.classList.add(target.matches(mobileEntrances) ? 'mobile-arrived' : 'arrived');
     }
   }, { rootMargin: '0px 0px -20px 0px' });
-  document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live, .events-cater-grid, .food-catering-banner, .live-counter-selection').forEach(node => entrances.observe(node));
+  document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .section-heading, .offerings, .home-menu, .dhaba-live, .events-cater-grid, .food-catering-banner, .live-counter-selection').forEach(node => entrances.observe(node));
   document.querySelectorAll(mobileEntrances).forEach(node => entrances.observe(node));
 }

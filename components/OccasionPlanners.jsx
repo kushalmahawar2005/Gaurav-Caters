@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { InvitationCorners, InvitationOrnament } from "./RoyalInvitation";
 import EnquiryDraft from "./EnquiryDraft";
 import { occasionArt } from "./OccasionArt";
 import WeddingPlanner, {
-  Arrow, Artwork, ChoiceGrid, Progress, artSource, dateLabel,
+  Arrow, Artwork, ChoiceGrid, Progress, dateLabel, warmPlannerArt,
   fields, liveCounters, services, settings, toggleChoice,
 } from "./WeddingPlanner";
 import { occasionPlanners } from "./occasionPlannerData";
@@ -133,6 +133,7 @@ function OccasionPlanner({ plannerKey, config, request }) {
   const [details, setDetails] = useState({});
   const [draftEdit, setDraftEdit] = useState(null);
   const [enquiryHeight, setEnquiryHeight] = useState(0);
+  const progressLabels = useMemo(() => [config.step, "Catering", "Event details", "Enquiry"], [config.step]);
   const birthday = config.mode === "counts";
   const guestTotal = ["Children", "Adults"].reduce((sum, name) => {
     const count = Number(counts[name]);
@@ -156,10 +157,7 @@ function OccasionPlanner({ plannerKey, config, request }) {
     }
     dialog.current.showModal();
     scroller.current.scrollTop = 0;
-    for (const art of new Set([...cateringIdeas, ...fields].map(item => item.art))) {
-      const image = new Image();
-      image.src = artSource(art);
-    }
+    warmPlannerArt([...cateringIdeas, ...fields]);
   }, [request]);
 
   useEffect(() => {
@@ -168,10 +166,10 @@ function OccasionPlanner({ plannerKey, config, request }) {
     heading.current.focus({ preventScroll: true });
   }, [step]);
 
-  function goTo(next) {
+  const goTo = useCallback(next => {
     if (next === 3) setEnquiryHeight(scroller.current.clientHeight);
     setStep(next);
-  }
+  }, []);
 
   function toggleCatering(name, group) {
     setCatering(previous => {
@@ -211,7 +209,7 @@ function OccasionPlanner({ plannerKey, config, request }) {
           <InvitationCorners />
           <div className={styles.closeRow}><button type="button" className={styles.close} aria-label="Close planner" onClick={() => dialog.current.close()}>×</button></div>
           <header className={styles.header}><InvitationOrnament /><h2 id={titleId}>{config.lead || "Plan your"} <em>{config.accent}.</em></h2></header>
-          <Progress step={step} goTo={goTo} labels={[config.step, "Catering", "Event details", "Enquiry"]} title="Planning progress" />
+          <Progress step={step} goTo={goTo} labels={progressLabels} title="Planning progress" />
           <section className={styles.stage} aria-labelledby={headingId}>
             {step !== 3 && <h3 ref={heading} id={headingId} tabIndex={-1}>{[config.heading, "Curate your catering", "Tell us about your event"][step]}</h3>}
             {intro && <p className={styles.intro}>{intro}</p>}

@@ -1,4 +1,12 @@
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+function assetUrl(name) {
+  const content = readFileSync(new URL(`./public/${name}`, import.meta.url));
+  const revision = createHash("sha256").update(content).digest("hex").slice(0, 12);
+  return `/${name}?v=${revision}`;
+}
 
 export default function configure(phase) {
   const config = {
@@ -22,5 +30,12 @@ export default function configure(phase) {
     };
   }
 
-  return { ...config, output: "export" };
+  return {
+    ...config,
+    output: "export",
+    env: {
+      NEXT_PUBLIC_SITE_SCRIPT: assetUrl("site.js"),
+      NEXT_PUBLIC_SITE_STYLES: assetUrl("styles.css"),
+    },
+  };
 }

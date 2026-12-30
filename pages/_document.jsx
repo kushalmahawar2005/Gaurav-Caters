@@ -12,7 +12,7 @@ export default function Document() {
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="stylesheet" href="/styles.css" />
+        <link rel="stylesheet" href={process.env.NEXT_PUBLIC_SITE_STYLES || "/styles.css"} />
       </Head>
       <body id="top">
         <Main />

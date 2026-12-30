@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { occasionArt } from "./OccasionArt";
 import EnquiryDraft from "./EnquiryDraft";
@@ -42,6 +42,19 @@ const artwork = {
 };
 export const artSource = art => art.startsWith("/") ? art : artwork[art] ?? `/assets/art/wedding-planner/${art}.webp`;
 
+const warmedArtwork = new Set();
+export function warmPlannerArt(options) {
+  for (const { art } of options) {
+    const src = artSource(art);
+    if (warmedArtwork.has(src)) continue;
+    warmedArtwork.add(src);
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.addEventListener("error", () => warmedArtwork.delete(src), { once: true });
+    image.src = src;
+  }
+}
+
 export function Artwork({ art }) {
   if (!art) return <span className={styles.art}>{occasionArt.wedding}</span>;
   return <span className={styles.art}><img src={artSource(art)} alt="" decoding="async" /></span>;
@@ -51,7 +64,7 @@ export function Arrow() {
   return <svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>;
 }
 
-export function Progress({ step, goTo, labels = steps, title = "Wedding planning progress" }) {
+export const Progress = memo(function Progress({ step, goTo, labels = steps, title = "Wedding planning progress" }) {
   return (
     <ol className={styles.progress} aria-label={title}>
       {labels.map((label, index) => (
@@ -65,7 +78,7 @@ export function Progress({ step, goTo, labels = steps, title = "Wedding planning
       ))}
     </ol>
   );
-}
+});
 
 export function ChoiceGrid({ items, selected, toggle, onPreview, celebration, columns = items.length }) {
   return (
@@ -137,10 +150,7 @@ export default function WeddingPlanner() {
     setEarliestDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
     dialog.current.showModal();
     scroller.current.scrollTop = 0;
-    for (const art of new Set([...liveCounters, ...settings, ...fields].map(item => item.art))) {
-      const image = new Image();
-      image.src = artSource(art);
-    }
+    warmPlannerArt([...liveCounters, ...settings, ...fields]);
   }
 
   const summary = [

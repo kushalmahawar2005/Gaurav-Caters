@@ -176,7 +176,7 @@ export default function SiteLayout({ page, title, description, children, showCon
         </div>
       </dialog>
       <FloatingWhatsApp />
-      <Script src="/site.js" strategy="afterInteractive" />
+      <Script src={process.env.NEXT_PUBLIC_SITE_SCRIPT || "/site.js"} strategy="afterInteractive" />
     </>
   );
 }
