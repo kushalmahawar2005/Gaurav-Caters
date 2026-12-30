@@ -2294,9 +2294,7 @@ dialog[open] { animation: appear .23s ease-out; }
     justify-content: end;
     padding-block: clamp(218px,63vw,330px) 22px;
   }
-  .hero-images img { object-position: 88% 50%; }
-  .hero-images .hero-wedding-photo { object-position: 82% 64%; transform-origin: 60% 65%; }
-  .hero-images .hero-live-photo { object-position: 92% center; transform-origin: 32% 54%; }
+  .hero .hero-images img { object-position: center 32%; transform-origin: center 40%; }
   .hero-images::after {
     background: radial-gradient(ellipse at 0% 54%, #1c09045c, transparent 78%),
                 linear-gradient(180deg, transparent 15%, #1c09041c 28%, #1c09048f 57%, #1c0904db);
@@ -2462,9 +2460,6 @@ dialog[open] { animation: appear .23s ease-out; }
 }
 @media (max-width: 480px) {
   .hero:is([data-portrait-slide], .hero-live-copy) { touch-action: pan-y pinch-zoom; }
-  .hero .hero-cuisine-photo { object-position: 72% center; transform-origin: 73% 52%; }
-  .hero .hero-wedding-photo { object-position: 73% center; transform-origin: 64% 58%; }
-  .hero .hero-live-photo { object-position: 60% center; transform-origin: 73% 54%; }
   .hero:is([data-portrait-slide], .hero-live-copy) .hero-inner {
     min-height: max(135vw, var(--hero-min-height));
     padding-block: clamp(88px, 26vw, 130px) 68px;
@@ -2485,65 +2480,6 @@ dialog[open] { animation: appear .23s ease-out; }
     position: absolute;
     bottom: 12px;
     margin: 0;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) {
-    aspect-ratio: 4 / 5;
-    touch-action: pan-y pinch-zoom;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-images,
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-images::after {
-    height: 100%;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-images img {
-    object-position: center;
-    transform-origin: center;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-images::after {
-    background: linear-gradient(0deg, #1c0904d9, #1c090466 23%, transparent 36%);
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-inner {
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    padding: 0;
-  }
-  /* Keep the integrated artwork's text available as real headings and copy. */
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) :is(.eyebrow, .hero-copy) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-actions {
-    position: absolute;
-    inset: auto 0 66px;
-    margin: 0;
-    flex-wrap: nowrap;
-    gap: clamp(8px, 2.4vw, 12px);
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-actions .button {
-    padding-inline: clamp(9px, 3vw, 14px);
-    gap: clamp(5px, 1.6vw, 8px);
-    font-size: clamp(11px, 3.2vw, 13px);
-    height: 44px;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-actions .outline:not(:hover),
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-controls .circle:not(:hover) {
-    background-color: #1c0904b8;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-actions .icon { width: 15px; height: 15px; }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-controls {
-    position: absolute;
-    bottom: 12px;
-    margin: 0;
-  }
-  .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .year-seal {
-    top: 14px;
-    width: clamp(64px, 18vw, 82px);
   }
 }
 
