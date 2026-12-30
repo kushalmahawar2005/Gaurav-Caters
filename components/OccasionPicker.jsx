@@ -1,6 +1,15 @@
 import { occasionArt } from "./OccasionArt";
 import { InvitationCorners, InvitationOrnament, occasions } from "./RoyalInvitation";
 
+const plannerKeys = {
+  wedding: "weddings",
+  business: "corporate-events",
+  birthday: "birthdays",
+  anniversary: "anniversaries",
+  drinks: "private-parties",
+  devotion: "religious-events",
+};
+
 function SealedInvitation() {
   return (
     <svg className="occasion-envelope" viewBox="0 0 104 78" aria-hidden="true" focusable="false">
@@ -41,7 +50,7 @@ export default function OccasionPicker() {
       </header>
       <div className="occasion-picker-grid">
         {occasions.map(([label, occasion, art]) => (
-          <button type="button" className="occasion-choice" key={occasion} data-plan-choice={occasion} aria-pressed="false" aria-controls="planner-details">
+          <button type="button" className="occasion-choice" key={occasion} data-plan-choice={occasion} data-occasion-planner={plannerKeys[art]} aria-pressed="false" aria-haspopup="dialog" aria-controls="planner-details">
             <span className="occasion-trace" aria-hidden="true"><i /><i /><i /><i /></span>
             <InvitationCorners />
             <span className="occasion-choice-seal" aria-hidden="true">✦</span>
@@ -51,7 +60,7 @@ export default function OccasionPicker() {
         ))}
       </div>
       <div className="occasion-picker-separator" aria-hidden="true"><InvitationOrnament /></div>
-      <button type="button" className="occasion-other" data-plan-choice="Other event" aria-pressed="false" aria-controls="planner-details">
+      <button type="button" className="occasion-other" data-plan-choice="Other event" data-occasion-planner="other-occasion" aria-pressed="false" aria-haspopup="dialog" aria-controls="planner-details">
         <SealedInvitation />
         <span><strong>Discuss another occasion</strong><small>Tell us about your own celebration.</small></span>
         <span className="occasion-other-arrow" aria-hidden="true"><svg className="icon up-right"><use href="#arrow" /></svg></span>

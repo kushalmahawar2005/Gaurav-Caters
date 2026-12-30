@@ -1,0 +1,169 @@
+.enquiry {
+  position: relative;
+  padding: clamp(14px, 2.2vw, 28px);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+}
+.enquiry::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-block-start: 1px solid var(--invitation-gold);
+  pointer-events: none;
+  animation: thread 320ms ease-out both;
+}
+.heading {
+  --art-size: clamp(52px, 7vw, 82px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--art-size);
+  align-items: center;
+  position: relative;
+  gap: 12px;
+  margin-bottom: clamp(14px, 2vw, 24px);
+  animation: reveal 260ms ease-out both;
+}
+.heading p {
+  margin-top: 5px;
+  color: var(--copy);
+  font-size: 14px;
+}
+.illustration svg { display: block; width: 100%; height: auto; }
+.illustration { transition: transform 220ms ease; }
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: clamp(12px, 2vw, 22px);
+}
+.summary, .draft {
+  min-width: 0;
+  padding: clamp(12px, 1.65vw, 21px);
+  border: 1px solid var(--line);
+}
+.summary { background: var(--warm); }
+.summary dl { margin: 10px 0 0; }
+.summary dl > div + div { border-top: 1px solid var(--line); }
+.summary dl > div { padding-block: 7px; }
+.summary dt { color: var(--accent); font-size: 13px; font-weight: 600; }
+.summary dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.draft { display: flex; flex-direction: column; gap: 8px; }
+.draft label, .reviewNote { color: var(--copy); font-size: 13px; }
+.reviewNote { border-inline-start: 2px solid var(--invitation-gold); padding-inline-start: 8px; }
+.draft textarea {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  flex: 1;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.draft textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.actions, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.actions { justify-content: end; }
+.tools a { font-weight: 600; }
+.actions .email, .copy { gap: 8px; border-radius: 999px; }
+.actions .email {
+  background: linear-gradient(107deg, #a62917, #bf4519 58%, #a62917) left center / 172% 100%;
+  transition: background-position 260ms ease, box-shadow 260ms ease, transform 150ms ease;
+}
+.actions .email:not(:disabled):is(:hover, :focus-visible, :active) {
+  background: linear-gradient(107deg, #a62917, #bf4519 58%, #a62917) right center / 172% 100%;
+}
+.email::after { border-radius: inherit; }
+.actions .email:not(:disabled):active { transform: scale(.98); }
+.copy, .edit {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.copy {
+  padding: 8px 15px;
+  border: 1px solid var(--invitation-gold);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+.copy:disabled { opacity: .65; cursor: default; }
+.copyLabel { display: grid; place-items: center; }
+.copyLabel span { grid-area: 1 / 1; }
+.copySizer { visibility: hidden; }
+.copy:not(:disabled):is(:focus-visible, :active) { background: var(--warm); color: var(--ink); }
+.edit span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 220ms ease;
+}
+.edit:is(:focus-visible, :active) span { background-size: 100% 1px; }
+.actions .actionArt { width: 23px; height: 21px; flex: none; }
+.actions .arrow { width: 16px; height: 16px; }
+.actions .email .arrow { transform: rotate(-35deg); }
+.actions .email:not(:disabled):is(:hover, :focus-visible, :active) .arrow { transform: translate(3px, -3px) rotate(-35deg); }
+.edit .backArrow { width: 16px; height: 16px; transform: rotate(180deg); transition: transform 220ms ease; }
+.actions .email:not(:disabled):is(:hover, :focus-visible, :active) .actionArt { transform: none; }
+.flap { transform-origin: center 30%; transition: transform 220ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .copy:not(:disabled):hover { background: var(--warm); color: var(--ink); }
+  .copy .actionArt { transition: transform 220ms ease; }
+  .copy:not(:disabled):hover .actionArt, .illustration:hover { transform: translateY(-2px); }
+  .email:not(:disabled):hover .flap { transform: translateY(-2px) scaleY(.8); }
+  .edit:hover span { background-size: 100% 1px; }
+  .edit:hover .backArrow { transform: translateX(-3px) rotate(180deg); }
+}
+.note, .tools, .copyStatus { font-size: 13px; }
+.note { color: var(--copy); }
+.tools a, .tools button { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
+.copyStatus { grid-column: 1 / -1; min-height: 1lh; color: var(--burgundy); }
+.copyStatus:not(:empty) { animation: reveal 180ms ease-out both; }
+@keyframes reveal { from { opacity: .75; transform: translateY(3px); } }
+@keyframes thread { from { opacity: .3; transform: scaleX(.92); } }
+@media (max-width: 760px) {
+  .footer { grid-template-columns: minmax(0, 1fr); }
+  .actions { justify-content: start; }
+}
+@media (max-width: 690px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .heading { --art-size: 48px; }
+}
+@media (max-width: 480px) {
+  .actions > * { width: 100%; }
+  .heading, .enquiry::before { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enquiry, .enquiry *, .enquiry *::before, .enquiry *::after, .enquiry::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .illustration:hover, .copy:not(:disabled):hover .actionArt, .flap, .actions .email:not(:disabled):active { transform: none; }
+  .actions .email:not(:disabled):is(:hover, :focus-visible, :active) .arrow { transform: rotate(-35deg); }
+  .edit:hover .backArrow { transform: rotate(180deg); }
+  .email:not(:disabled):hover .flap { transform: none; }
+}

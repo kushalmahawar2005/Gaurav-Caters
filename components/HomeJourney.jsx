@@ -104,7 +104,7 @@ export function JourneyStory({ showHighlights = true }) {
             </div>
             <div className="journey-editorial-copy">
               <div className="eyebrow"><i aria-hidden="true" />Service · Care · Tradition</div>
-              <Heading id="rooted-in-rajasthan" tabIndex={-1}>Rooted in<br /><em>Rajasthan.</em></Heading>
+              <Heading id="rooted-in-rajasthan" tabIndex={-1}>Rooted in <em>Rajasthan.</em></Heading>
               <p>We started in Bijainagar in 1999. Over the years, we’ve cooked for school festivals in Gotan, family weddings in Jaipur and corporate gatherings across Rajasthan.</p>
               <p>When the celebrations took us overseas, our kitchen travelled too. A taste of home now reaches tables from Kathmandu to Mauritius.</p>
               {showHighlights && <dl className="facts journey-facts">

@@ -81,13 +81,14 @@ if (hero) {
   let busy = false;
   let timer;
   let touching = false;
+  let visible = !('IntersectionObserver' in window);
   let paused = motion.matches;
   const hover = matchMedia('(hover: hover)');
   const slideDuration = 10500;
 
   function schedule() {
     clearTimeout(timer);
-    if (busy || paused || touching || document.hidden ||
+    if (!visible || busy || paused || touching || document.hidden ||
         (hover.matches && hero.matches(':hover')) || hero.matches(':focus-within')) return;
     timer = setTimeout(() => {
       if (document.querySelector('dialog[open]')) schedule();
@@ -215,6 +216,12 @@ if (hero) {
     });
   });
   document.addEventListener('visibilitychange', schedule);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(hero);
+  }
   motion.addEventListener('change', () => {
     if (motion.matches) paused = true;
     updatePlayback();
@@ -243,12 +250,20 @@ function positionRoyalThread(nav, marker, link) {
 }
 
 // Use ordinary fragment links so a service can be shared and remains accessible without JS.
+const counterMenu = document.querySelector('.live-counter-selection');
 const serviceNav = document.querySelector('.section-links');
 if (serviceNav) {
   const links = Array.from(serviceNav.querySelectorAll('a'));
-  const services = Array.from(document.querySelectorAll('.feature'));
+  const services = links.map(link => document.getElementById(link.hash.slice(1)));
   const browse = serviceNav.parentElement;
   const thread = serviceNav.querySelector('.navigation-current-thread');
+  function finishServiceBannerEntrance(event) {
+    if (event.animationName === 'service-catering-lens') event.currentTarget.classList.remove('arrived');
+  }
+  services.filter(section => section.classList.contains('service-catering-banner')).forEach(banner => {
+    banner.addEventListener('animationend', finishServiceBannerEntrance);
+    banner.addEventListener('animationcancel', finishServiceBannerEntrance);
+  });
   let activeIndex = 0;
   function measureThread() {
     positionRoyalThread(serviceNav, thread, links[activeIndex]);
@@ -260,41 +275,126 @@ if (serviceNav) {
       else link.removeAttribute('aria-current');
       services[i].hidden = i !== index;
     });
+    if (counterMenu) counterMenu.hidden = links[index].hash !== '#counters';
     measureThread();
   }
+  function indexFromFragment() {
+    const hash = counterMenu && location.hash === '#selection' ? '#counters' : location.hash;
+    return links.findIndex(link => link.hash === hash);
+  }
   function readFragment() {
-    const index = links.findIndex(link => link.hash === location.hash);
+    const index = indexFromFragment();
     if (index !== -1 || !location.hash) displayService(Math.max(0, index));
   }
-  displayService(Math.max(0, links.findIndex(link => link.hash === location.hash)));
+  displayService(Math.max(0, indexFromFragment()));
   window.addEventListener('hashchange', readFragment);
   window.addEventListener('resize', measureThread, { passive: true });
   document.fonts?.ready.then(measureThread);
+  const sprite = new Image();
+  sprite.src = serviceNav.querySelector('.service-nav-frames image').getAttribute('href');
+  const spriteReady = sprite.decode().then(() => true, () => false);
+  async function playServiceArt(link) {
+    if (motion.matches || !(await spriteReady) || link.hasAttribute('data-service-animate')) return;
+    link.setAttribute('data-service-animate', '');
+    setTimeout(() => link.removeAttribute('data-service-animate'), 1010);
+  }
+  links.forEach(link => {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') playServiceArt(link);
+    });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) playServiceArt(link);
+    });
+  });
   links.forEach((link, index) => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    playServiceArt(link);
     displayService(index);
     if (link.hash !== location.hash) history.pushState(null, '', link.hash);
     browse.scrollIntoView({ block: 'start' });
   }));
   // Keep the service selector in view when arriving through a link on another page.
-  if (links.some(link => link.hash === location.hash)) {
-    const scrollToService = () => browse.scrollIntoView({ behavior: 'instant' });
+  if (indexFromFragment() !== -1) {
+    const scrollToService = () => (location.hash === '#selection' ? counterMenu : browse).scrollIntoView({ behavior: 'instant' });
     if (document.readyState === 'complete') scrollToService();
     else window.addEventListener('load', scrollToService, { once: true });
   }
+}
 
-  function revealServiceOccasion() {
-    const category = document.querySelector('.occasions-list details:target');
-    if (!category) return;
-    category.open = true;
-    requestAnimationFrame(() => {
-      category.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
-    });
+const servicesDhaba = document.querySelector('.services-dhaba-banner');
+if (servicesDhaba && 'IntersectionObserver' in window) {
+  let visible = false;
+  function syncServicesDhabaMotion() {
+    servicesDhaba.toggleAttribute('data-dhaba-visible', visible && !servicesDhaba.hidden && !document.hidden);
   }
-  window.addEventListener('hashchange', revealServiceOccasion);
-  if (document.readyState === 'complete') revealServiceOccasion();
-  else window.addEventListener('load', revealServiceOccasion, { once: true });
+  const dhabaVisibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncServicesDhabaMotion();
+  }, { threshold: .08 });
+  dhabaVisibility.observe(servicesDhaba.querySelector('.services-dhaba-scene'));
+  document.addEventListener('visibilitychange', syncServicesDhabaMotion);
+}
+
+const caterSection = document.querySelector('#events-we-cater');
+if (caterSection) {
+  document.querySelector('[data-food-menu]')?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set('service', 'food-catering');
+    url.hash = caterSection.id;
+    const state = { ...history.state, foodMenuVisit: Date.now() };
+    if (url.href === location.href) history.replaceState(state, '', url);
+    else history.pushState(state, '', url);
+    caterSection.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
+  });
+  const cards = [...caterSection.querySelectorAll('.events-cater-card')];
+  const panel = caterSection.querySelector('#events-cater-panel');
+  const descriptions = [...panel.querySelectorAll('[data-cater-description]')];
+  let selectedCard;
+  let unfold;
+
+  function selectCategory(card) {
+    const wasOpen = !panel.hidden;
+    selectedCard = card;
+    unfold?.cancel();
+    cards.forEach(item => item.setAttribute('aria-expanded', String(item === card)));
+    descriptions.forEach(item => item.setAttribute('aria-hidden', String(item.dataset.caterDescription !== card?.id)));
+    panel.hidden = !card;
+    if (!card) {
+      panel.removeAttribute('aria-labelledby');
+      return;
+    }
+    panel.setAttribute('aria-labelledby', card.id);
+    if (!motion.matches) {
+      const sheet = wasOpen ? panel.querySelector('[aria-hidden="false"]') : panel;
+      unfold = sheet.animate([
+        { opacity: .55, transform: 'perspective(900px) rotateX(-8deg)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 320, easing: 'cubic-bezier(.2,.75,.3,1)' });
+    }
+  }
+
+  function revealLinkedCategory() {
+    const source = new URLSearchParams(location.search);
+    caterSection.dataset.originOccasion = source.get('occasion') || '';
+    caterSection.dataset.originAction = source.get('action') || '';
+    const sectionLink = location.hash === '#events-we-cater';
+    const category = sectionLink ? source.get('category') : location.hash.slice(1);
+    const legacyIds = {
+      'cater-weddings-anniversaries': source.get('occasion') === 'anniversaries' ? 'cater-anniversaries' : 'cater-weddings',
+      'cater-birthdays-private-parties': source.get('occasion') === 'private-parties' ? 'cater-private-parties' : 'cater-birthdays',
+    };
+    const card = cards.find(item => item.id === (legacyIds[category] || category));
+    if (!card) return;
+    if (card !== selectedCard) selectCategory(card);
+    if (!sectionLink && legacyIds[category]) card.scrollIntoView({ block: 'start' });
+  }
+
+  cards.forEach(card => card.addEventListener('click', () => selectCategory(card === selectedCard ? null : card)));
+  window.addEventListener('hashchange', revealLinkedCategory);
+  revealLinkedCategory();
 }
 
 const planner = document.querySelector('.planner');
@@ -307,6 +407,34 @@ const plannerNext = planner.querySelector('.occasion-next');
 const plannerScroll = planner.querySelector('.occasion-scroll');
 let plannerTrigger;
 let occasionTrigger;
+let previousCounterChecks;
+
+const counterFieldset = form.querySelector('.counter-choices');
+const formCounterInputs = [...counterFieldset.querySelectorAll('input[name="counters"]')];
+const menuCounterInputs = [...(counterMenu?.querySelectorAll('input[name="counters"]') ?? [])];
+
+function selectedCountersFor(trigger) {
+  if (!trigger || !counterMenu?.contains(trigger)) return undefined;
+  return menuCounterInputs.filter(input => input.checked).map(input => input.value);
+}
+
+if (counterMenu) {
+  const buttonCount = counterMenu.querySelector('.live-counter-button-count');
+  const status = counterMenu.querySelector('.live-counter-status');
+  function updateCounterCount() {
+    const total = menuCounterInputs.filter(input => input.checked).length;
+    buttonCount.textContent = total ? ` (${total})` : '';
+    status.textContent = `${total} ${total === 1 ? 'counter' : 'counters'} selected`;
+  }
+  counterMenu.addEventListener('change', updateCounterCount);
+  counterFieldset.addEventListener('change', () => {
+    if (!previousCounterChecks) return;
+    const selectedValues = new Set(formCounterInputs.filter(input => input.checked).map(input => input.value));
+    menuCounterInputs.forEach(input => { input.checked = selectedValues.has(input.value); });
+    updateCounterCount();
+  });
+  updateCounterCount();
+}
 
 function syncOccasionChoice() {
   const occasion = form.elements.occasion.value;
@@ -320,6 +448,11 @@ function syncOccasionChoice() {
 }
 
 plannerChoices.forEach(button => button.addEventListener('click', () => {
+  const key = button.dataset.occasionPlanner;
+  if (key && !document.dispatchEvent(new CustomEvent('gaurav:open-occasion-planner', {
+    cancelable: true,
+    detail: { key, picker: planner, trigger: plannerTrigger, service: plannerTrigger?.dataset.plan, counters: selectedCountersFor(plannerTrigger) },
+  }))) return;
   form.elements.occasion.value = button.dataset.planChoice;
   syncOccasionChoice();
 }));
@@ -330,7 +463,17 @@ plannerNext.querySelector('a').addEventListener('click', event => {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
 });
-planner.addEventListener('close', () => plannerTrigger?.focus({ preventScroll: true }));
+planner.addEventListener('close', () => {
+  if (previousCounterChecks) {
+    formCounterInputs.forEach((input, index) => { input.checked = previousCounterChecks[index]; });
+    previousCounterChecks = undefined;
+  }
+  if (planner.hasAttribute('data-planner-handoff')) {
+    planner.removeAttribute('data-planner-handoff');
+    return;
+  }
+  plannerTrigger?.focus({ preventScroll: true });
+});
 for (const dialog of [planner, occasionDialog].filter(Boolean)) {
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
@@ -344,7 +487,6 @@ for (const dialog of [planner, occasionDialog].filter(Boolean)) {
   });
 }
 
-const counterFieldset = form.querySelector('.counter-choices');
 function updateCounterField() {
   const show = form.elements.service.value === 'Live counters';
   counterFieldset.hidden = !show;
@@ -460,6 +602,11 @@ document.querySelectorAll('[data-plan]').forEach(link => {
     form.elements.date.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     if (link.dataset.plan) form.elements.service.value = link.dataset.plan;
     if (link.dataset.occasion) form.elements.occasion.value = link.dataset.occasion;
+    const selectedCounters = selectedCountersFor(link);
+    if (selectedCounters) {
+      previousCounterChecks = formCounterInputs.map(input => input.checked);
+      formCounterInputs.forEach(input => { input.checked = selectedCounters.includes(input.value); });
+    }
     updateCounterField();
     syncOccasionChoice();
     plannerTrigger = link;
@@ -493,13 +640,11 @@ form.addEventListener('submit', event => {
 
 const albums = {
   cuisine: [
-    ['food', 'Rajasthani thali'],
-    ['service', 'Welcome mocktails'],
-    ['counters', 'Live dosa counter'],
+    ['gallery/gallery-dal-baati-thali', 'Rajasthani Dal Baati Thali'],
+    ['gallery/gallery-mocktails', 'Mocktail Service'],
+    ['gallery/gallery-dosa', 'Live Dosa Counter'],
     ['hero-cuisine', 'Paneer in a copper kadai'],
-    ['hero-wedding', 'Wedding table setting'],
-    ['hero-live', 'Fresh jalebis'],
-    ['moti-roti', 'Moti Roti']
+    ['hero-wedding', 'Wedding table setting']
   ],
   events: [
     ['mauritius', 'Mukesh Khanna', 'Donear Group wedding · Mauritius'],
@@ -524,6 +669,8 @@ const zoomLevels = [1, 1.5, 2, 3, 4];
 let zoomLevel = 0;
 let clippingDrag;
 const sets = viewer.querySelectorAll('[data-set]');
+const viewerSets = viewer.querySelector('.viewer-sets');
+const viewerAll = viewer.querySelector('.viewer-all');
 const filmstrip = viewer.querySelector('.filmstrip');
 let album, position;
 
@@ -597,10 +744,26 @@ function revealActiveThumbnail() {
   filmstrip.scrollLeft += thumbnail.left + thumbnail.width / 2 - (strip.left + strip.width / 2);
 }
 
+function showGalleryCollection(returnFocus = false) {
+  if (album !== 'cuisine') makeFilmstrip('cuisine');
+  album = 'cuisine';
+  viewer.dataset.album = album;
+  viewer.setAttribute('data-gallery-grid', '');
+  viewerSets.hidden = true;
+  viewerAll.hidden = true;
+  filmstrip.querySelectorAll('[aria-pressed]').forEach(button => button.removeAttribute('aria-pressed'));
+  viewer.scrollTop = 0;
+  if (returnFocus) filmstrip.children[position]?.focus();
+}
+
 function showPhoto(name, index) {
+  const fromCollection = viewer.hasAttribute('data-gallery-grid');
   if (album !== name) makeFilmstrip(name);
   album = name;
   viewer.dataset.album = album;
+  viewer.removeAttribute('data-gallery-grid');
+  viewerSets.hidden = name === 'cuisine';
+  viewerAll.hidden = name !== 'cuisine';
   const entries = albums[album];
   position = (index + entries.length) % entries.length;
   const [file, title, detail] = entries[position];
@@ -624,20 +787,32 @@ function showPhoto(name, index) {
   viewer.querySelector('.viewer-number').textContent = (position + 1) + ' / ' + entries.length;
   viewer.querySelector('.viewer-caption a').href = photo.src;
   sets.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.set === album)));
+  if (fromCollection && viewer.open) viewerAll.focus({ preventScroll: true });
 }
 
 document.querySelectorAll('[data-gallery]').forEach(link => {
   link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
     event.preventDefault();
-    showPhoto(link.dataset.gallery, Number(link.dataset.position || 0));
+    if (link.dataset.gallery === 'cuisine') showGalleryCollection();
+    else showPhoto(link.dataset.gallery, Number(link.dataset.position || 0));
     viewer.showModal();
     viewer.querySelector('[data-close]').focus();
     revealActiveThumbnail();
   });
 });
-sets.forEach(tab => tab.addEventListener('click', () => showPhoto(tab.dataset.set, 0)));
-addSlideControls(viewer, step => showPhoto(album, position + step), () => zoomLevel === 0);
+viewerAll.addEventListener('click', () => showGalleryCollection(true));
+sets.forEach(tab => tab.addEventListener('click', () => {
+  if (tab.dataset.set === 'cuisine') showGalleryCollection();
+  else showPhoto(tab.dataset.set, 0);
+}));
+addSlideControls(viewer, step => {
+  if (viewer.hasAttribute('data-gallery-grid')) {
+    const buttons = [...filmstrip.children];
+    const index = buttons.indexOf(document.activeElement);
+    if (index !== -1) buttons[(index + step + buttons.length) % buttons.length].focus();
+  } else showPhoto(album, position + step);
+}, () => zoomLevel === 0 && !viewer.hasAttribute('data-gallery-grid'));
 
 const heritageGallery = document.querySelector('.heritage-gallery');
 if (heritageGallery) {
@@ -790,8 +965,32 @@ if (headerThread) {
 const homeServices = document.querySelector('.offerings');
 if (homeServices) {
   const frame = homeServices.querySelector('.service-heritage-frame');
+  const cards = homeServices.querySelector('#home-service-cards');
+  const controls = homeServices.querySelector('.service-carousel-controls');
+  const [previous, next] = controls.querySelectorAll('button');
   let servicePress;
   let framePulseTimer;
+
+  function syncServiceControls() {
+    const end = cards.scrollWidth - cards.clientWidth;
+    controls.hidden = end <= 1;
+    previous.disabled = cards.scrollLeft <= 1;
+    next.disabled = cards.scrollLeft >= end - 1;
+  }
+
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('[data-service-scroll]');
+    if (!button || button.disabled) return;
+
+    const [first, second] = cards.children;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const index = Math.round(cards.scrollLeft / step) + Number(button.dataset.serviceScroll);
+    cards.scrollTo({ left: index * step, behavior: motion.matches ? 'instant' : 'smooth' });
+  });
+  cards.addEventListener('scroll', syncServiceControls, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(syncServiceControls).observe(cards);
+  else window.addEventListener('resize', syncServiceControls, { passive: true });
+  syncServiceControls();
 
   homeServices.addEventListener('pointerover', event => {
     homeServices.toggleAttribute('data-service-frame-touch', event.pointerType !== 'mouse');
@@ -969,12 +1168,13 @@ if (dhaba) {
   if ('IntersectionObserver' in window) {
     let visible = false;
     let paused = false;
+    const touchScreen = matchMedia('(hover: none) and (pointer: coarse)');
 
     function syncDhabaMotion() {
-      toggle.hidden = motion.matches;
+      toggle.hidden = motion.matches || touchScreen.matches;
       toggle.toggleAttribute('data-paused', paused);
       toggle.setAttribute('aria-label', paused ? 'Resume cooking animations' : 'Pause cooking animations');
-      dhaba.toggleAttribute('data-dhaba-motion', visible && !document.hidden && !motion.matches && !paused);
+      dhaba.toggleAttribute('data-dhaba-motion', visible && !document.hidden && !toggle.hidden && !paused);
     }
 
     const kitchenVisibility = new IntersectionObserver(([entry]) => {
@@ -988,6 +1188,7 @@ if (dhaba) {
     });
     document.addEventListener('visibilitychange', syncDhabaMotion);
     motion.addEventListener('change', syncDhabaMotion);
+    touchScreen.addEventListener('change', syncDhabaMotion);
     syncDhabaMotion();
   }
 }
@@ -1169,5 +1370,5 @@ if ('IntersectionObserver' in window && !motion.matches) {
       else target.classList.add('arrived');
     }
   }, { rootMargin: '0px 0px -20px 0px' });
-  document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live').forEach(node => entrances.observe(node));
+  document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live, .events-cater-grid, .food-catering-banner, .live-counter-selection').forEach(node => entrances.observe(node));
 }

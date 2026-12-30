@@ -1,9 +1,9 @@
 import { occasions } from "./RoyalInvitation";
 
 // Descriptions follow the existing Events we cater entries on the Services page.
-const content = {
+export const occasionDetails = {
   wedding: {
-    target: "cater-weddings-anniversaries",
+    target: "cater-weddings",
     media: { src: "assets/images/occasion-weddings.webp", width: 611, height: 407, focus: "25%", alt: "Wedding guests being served at a vegetarian buffet beneath a floral canopy" },
     description: "Combine a custom vegetarian menu, staffed service and live counters for your wedding function or reception.",
     points: ["Wedding functions and receptions", "Custom vegetarian menus", "Staffed service and live counters"],
@@ -15,19 +15,19 @@ const content = {
     points: ["Team get-togethers and company events", "Full buffet and service staff"],
   },
   birthday: {
-    target: "cater-birthdays-private-parties",
+    target: "cater-birthdays",
     media: { src: "assets/images/occasion-birthdays.webp", width: 611, height: 394, focus: "8%", alt: "A family gathered around a birthday cake and a table of refreshments" },
     description: "Choose a menu for a birthday celebration. A fruit counter or mocktail bar can also be arranged on its own.",
     points: ["Birthday menus", "Fruit counter or mocktail bar"],
   },
   anniversary: {
-    target: "cater-weddings-anniversaries",
+    target: "cater-anniversaries",
     media: { src: "assets/images/occasion-anniversaries.webp", width: 610, height: 394, focus: "20%", alt: "A couple at an anniversary dinner with flowers and a candlelit vegetarian meal" },
     description: "Combine a custom vegetarian menu, staffed service and live counters for your anniversary dinner.",
     points: ["Anniversary dinners", "Custom vegetarian menus", "Staffed service and live counters"],
   },
   drinks: {
-    target: "cater-birthdays-private-parties",
+    target: "cater-private-parties",
     media: { src: "assets/images/occasion-private-parties.webp", width: 611, height: 412, focus: "10%", alt: "Friends sharing drinks and vegetarian snacks at a garden gathering" },
     description: "Choose a menu for a kitty party or family get-together. A fruit counter or mocktail bar can also be arranged on its own.",
     points: ["Kitty parties and family get-togethers", "Fruit counter or mocktail bar"],
@@ -79,14 +79,15 @@ function MenuBook() {
   );
 }
 
-function OccasionActions({ target }) {
-  const href = `services.html#${target}`;
+function OccasionActions({ target, label }) {
+  const occasion = label.toLowerCase().replaceAll(" ", "-");
+  const href = action => `services.html?${new URLSearchParams({ occasion, action, category: target })}#events-we-cater`;
   return (
     <div className="occasion-detail-actions">
-      <a className="occasion-action occasion-action-primary" href={href}>
+      <a className="occasion-action occasion-action-primary" href={href("plan-menu")}>
         <MenuCloche /><span>Plan your menu</span><svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>
       </a>
-      <a className="occasion-action occasion-action-secondary" href={href}>
+      <a className="occasion-action occasion-action-secondary" href={href("whats-on-the-menu")}>
         <MenuBook /><span>What’s on the menu?</span><svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>
       </a>
     </div>
@@ -101,7 +102,7 @@ export default function OccasionDetails() {
       </button>
       <div className="occasion-detail-scroll">
         {occasions.map(([label, occasion, art], index) => {
-          const { media, description, points, target } = content[art];
+          const { media, description, points, target } = occasionDetails[art];
           return (
             <section data-occasion-panel={occasion} key={occasion} hidden={index !== 0}>
               <OccasionMedia media={media} />
@@ -110,7 +111,7 @@ export default function OccasionDetails() {
                 <h2 id={`occasion-detail-${art}`} className="occasion-detail-title" tabIndex={0}><span>{label}</span></h2>
                 <p>{description}</p>
                 <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
-                <OccasionActions target={target} />
+                <OccasionActions target={target} label={label} />
               </div>
             </section>
           );
