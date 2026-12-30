@@ -1,4 +1,9 @@
 import SiteLayout from "../components/SiteLayout";
+import EventsWeCater from "../components/EventsWeCater";
+import FoodCateringBanner from "../components/FoodCateringBanner";
+import CateringBanner from "../components/CateringBanner";
+import LiveCounterSelection from "../components/LiveCounterSelection";
+import ServiceNavigationArt from "../components/ServiceNavigationArt";
 
 export default function ServicesPage() {
   return (
@@ -20,105 +25,66 @@ export default function ServicesPage() {
         <div className="service-book">
           <div className="browse">
             <nav className="section-links wrap" aria-label="Browse services">
-              <a href="#food"><img src="assets/images/food.webp" width="62" height="62" alt="" /><span>Food Catering</span></a>
-              <a href="#service"><img src="assets/images/service.webp" width="62" height="62" alt="" /><span>Service Catering</span></a>
-              <a href="#counters"><img src="assets/images/counters.webp" width="62" height="62" alt="" /><span>Live Counters</span></a>
-              <a href="#dhaba"><img src="assets/images/moti-roti.webp" width="62" height="62" alt="" /><span>Bijainagar Dhaba</span></a>
+              <a href="#food"><ServiceNavigationArt service="food" /><span>Food Catering</span></a>
+              <a href="#service"><ServiceNavigationArt service="service" /><span>Service Catering</span></a>
+              <a href="#counters"><ServiceNavigationArt service="counters" /><span>Live Counters</span></a>
+              <a href="#dhaba"><ServiceNavigationArt service="dhaba" /><span>Bijainagar Dhaba</span></a>
               <span className="navigation-current-thread" aria-hidden="true" hidden />
             </nav>
           </div>
-          <div className="features wrap">
-            <section className="feature" id="food" aria-labelledby="food-title">
-              <a className="feature-image" href="assets/images/food.webp" data-gallery="cuisine" data-position="0">
-                <img src="assets/images/food.webp" width="1280" height="1024" alt="Traditional vegetarian thali with dal and baati" />
-                <span><svg className="icon" aria-hidden="true"><use href="#grid" /></svg> View gallery</span>
-              </a>
-              <div className="feature-copy">
-                <div className="eyebrow"><i aria-hidden="true"></i>The menu</div>
-                <h2 id="food-title">Food <em>Catering</em></h2>
-                <p>Start with a family favourite. Pair a Rajasthani thali with hot dosas, seasonal fruit and a round of fresh mocktails.</p>
-                <ul>
-                  <li>Custom vegetarian menus</li>
-                  <li>Regional and contemporary cooking</li>
-                  <li>Courses timed to your celebration</li>
-                </ul>
-                <a className="button primary" data-plan="Food catering" href="mailto:Caters.Gaurav@gmail.com">Plan your menu <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
+          <FoodCateringBanner />
+          <CateringBanner
+            id="service"
+            className="service-catering-banner"
+            media={<img src="/assets/images/service.webp" width="1254" height="1254" alt="Welcome drinks served on a brass tray" decoding="async" loading="lazy" />}
+            eyebrow="The team"
+            heading="Service"
+            description="From the first welcome drink to the last course, our team looks after your guests. We can also work alongside your own caterer."
+            features={["Dining and buffet setup", "Trained service staff", "Coordination with your kitchen team"]}
+            enquiry={{ label: "Enquire about staff", href: "mailto:Caters.Gaurav@gmail.com", "data-plan": "Service catering" }}
+            gallery={{ href: "/assets/images/service.webp", position: 1 }}
+          />
+          <CateringBanner
+            id="counters"
+            className="service-catering-banner live-counters-banner"
+            media={<img src="/assets/images/counters.webp" width="1280" height="1024" alt="A chef preparing dosa on a griddle beside copper serving bowls" decoding="async" loading="lazy" />}
+            eyebrow="Made to order"
+            heading="Live"
+            accent="Counters"
+            description="Guests can watch a dosa turn crisp on the griddle or choose a fresh mocktail. We plan each counter around your venue and menu."
+            features={["Rajasthani and South Indian cooking", "Fresh fruit displays and mocktail bars", "Individual stalls or a full selection"]}
+            enquiry={{ label: "Enquire about counters", href: "mailto:Caters.Gaurav@gmail.com", "data-plan": "Live counters" }}
+            gallery={{ href: "/assets/images/counters.webp", position: 2 }}
+          />
+          <LiveCounterSelection />
+          <CateringBanner
+            id="dhaba"
+            className="service-catering-banner services-dhaba-banner"
+            media={
+              <div className="services-dhaba-scene">
+                <div className="services-dhaba-photo">
+                  <img src="/assets/images/moti-roti.webp" width="1280" height="1024" alt="A thick Moti Roti on a hot iron tawa" decoding="async" loading="lazy" />
+                  <span className="services-dhaba-steam" aria-hidden="true" />
+                  <span className="services-dhaba-glow" aria-hidden="true" />
+                </div>
               </div>
-            </section>
-            <section className="feature" id="service" aria-labelledby="service-title">
-              <a className="feature-image" href="assets/images/service.webp" data-gallery="cuisine" data-position="1">
-                <img src="assets/images/service.webp" width="1254" height="1254" alt="Welcome drinks served on a brass tray" loading="lazy" />
-                <span><svg className="icon" aria-hidden="true"><use href="#grid" /></svg> View gallery</span>
-              </a>
-              <div className="feature-copy">
-                <div className="eyebrow"><i aria-hidden="true"></i>The team</div>
-                <h2 id="service-title">Service <em>Catering</em></h2>
-                <p>From the first welcome drink to the last course, our team looks after your guests. We can also work alongside your own caterer.</p>
-                <ul>
-                  <li>Dining and buffet setup</li>
-                  <li>Trained service staff</li>
-                  <li>Coordination with your kitchen team</li>
-                </ul>
-                <a className="button primary" data-plan="Service catering" href="mailto:Caters.Gaurav@gmail.com">Enquire about staff <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
+            }
+            eyebrow="A Rajasthani tradition"
+            heading="Bijainagar"
+            accent="Dhaba"
+            headingSuffix={<sup>&reg;</sup>}
+            description="Bring a Rajasthani dhaba to your celebration. The centrepiece is Moti Roti, a thick, hand-shaped flatbread, cooked using the traditional keldi method."
+            supportingContent={
+              <div className="services-dhaba-brand">
+                <img src="/assets/images/bijainagar.webp" width="303" height="115" alt="Bijainagar Dhaba" decoding="async" loading="lazy" />
               </div>
-            </section>
-            <section className="feature" id="counters" aria-labelledby="counters-title">
-              <a className="feature-image" href="assets/images/counters.webp" data-gallery="cuisine" data-position="2">
-                <img src="assets/images/counters.webp" width="1280" height="1024" alt="A freshly rolled dosa at a live food station" loading="lazy" />
-                <span><svg className="icon" aria-hidden="true"><use href="#grid" /></svg> View gallery</span>
-              </a>
-              <div className="feature-copy">
-                <div className="eyebrow"><i aria-hidden="true"></i>Made to order</div>
-                <h2 id="counters-title">Live <em>Counters</em></h2>
-                <p>Guests can watch a dosa turn crisp on the griddle or choose a fresh mocktail. We plan each counter around your venue and menu.</p>
-                <ul>
-                  <li>Rajasthani and South Indian cooking</li>
-                  <li>Fresh fruit displays and mocktail bars</li>
-                  <li>Individual stalls or a full selection</li>
-                </ul>
-                <a className="button primary" data-plan="Live counters" href="mailto:Caters.Gaurav@gmail.com">Enquire about counters <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
-              </div>
-            </section>
-            <section className="feature" id="dhaba" aria-labelledby="dhaba-title">
-              <a className="feature-image" href="assets/images/moti-roti.webp" data-gallery="cuisine" data-position="6">
-                <img src="assets/images/moti-roti.webp" width="1280" height="1024" alt="A thick Moti Roti on a hot iron tawa" loading="lazy" />
-                <span><svg className="icon" aria-hidden="true"><use href="#grid" /></svg> View gallery</span>
-              </a>
-              <div className="feature-copy">
-                <div className="eyebrow"><i aria-hidden="true"></i>A Rajasthani tradition</div>
-                <h2 id="dhaba-title">Bijainagar <em>Dhaba</em><sup>®</sup></h2>
-                <p>Bring a Rajasthani dhaba to your celebration. The centrepiece is Moti Roti, a thick, hand-shaped flatbread, cooked using the traditional keldi method.</p>
-                <img className="dhaba-mark" src="assets/images/bijainagar.webp" width="303" height="115" loading="lazy" alt="Bijainagar Dhaba" />
-                <a className="button primary" data-plan="Bijainagar Dhaba" href="mailto:Bjnr.Dhaba@gmail.com">Enquire about the dhaba <svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
-              </div>
-            </section>
-          </div>
+            }
+            enquiry={{ label: "Enquire about the dhaba", href: "mailto:Bjnr.Dhaba@gmail.com", "data-plan": "Bijainagar Dhaba" }}
+            gallery={{ href: "/assets/images/moti-roti.webp", position: 6 }}
+          />
         </div>
 
-        <section className="split-list occasions-list wrap" aria-labelledby="occasions-title">
-          <div>
-            <div className="eyebrow"><i aria-hidden="true"></i>Occasions</div>
-            <h2 id="occasions-title">Events we <em>cater</em></h2>
-          </div>
-          <div className="folds">
-            <details id="cater-weddings-anniversaries">
-              <summary><img src="assets/art/wedding.svg" width="48" height="45" alt="" />Weddings &amp; anniversaries</summary>
-              <p>Combine a custom vegetarian menu, staffed service and live counters for wedding functions, receptions and anniversary dinners.</p>
-            </details>
-            <details id="cater-corporate-events">
-              <summary><img src="assets/art/business.svg" width="48" height="45" alt="" />Corporate events &amp; meets</summary>
-              <p>Plan a meal around your programme, from a team get-together to a company event with a full buffet and service staff.</p>
-            </details>
-            <details id="cater-birthdays-private-parties">
-              <summary><img src="assets/art/birthday.svg" width="48" height="45" alt="" />Birthdays &amp; private gatherings</summary>
-              <p>Choose a menu for a birthday, kitty party or family get-together. A fruit counter or mocktail bar can also be arranged on its own.</p>
-            </details>
-            <details id="cater-religious-events">
-              <summary><img src="assets/art/devotion.svg" width="48" height="45" alt="" />Religious programmes</summary>
-              <p>From a small gathering to a community meal, we’ll discuss the occasion’s food requirements with you and plan a strictly vegetarian menu.</p>
-            </details>
-          </div>
-        </section>
+        <EventsWeCater />
       </main>
     </SiteLayout>
   );

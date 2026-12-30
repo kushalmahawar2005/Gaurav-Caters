@@ -1,24 +1,34 @@
-// Separate the moving parts of the existing occasion illustrations.
-export const occasionArt = {
-  wedding: (
+import { useId } from "react";
+
+function WeddingArt() {
+  const id = useId();
+  const pillar = `${id}-invitation-pillar`;
+  const bud = `${id}-invitation-bud`;
+
+  return (
     <svg className="occasion-art" aria-hidden="true" viewBox="0 0 88 82" fill="none" stroke="#9d2617" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.65">
      <defs>
-      <g id="invitation-pillar">
+      <g id={pillar}>
        <path d="M17 39V69H23V39" fill="#ffc779"/><path d="M20 45V67M14 69H26V73H14ZM15 39H25V43H15" fill="#fff1cd"/>
        <path d="M12 39V63M9 52L12 47L15 52M9 59L12 54L15 59"/>
        <path d="M23 42Q21 46 23 49Q27 45 25 42M15 31Q25 36 31 41Q28 46 21 48Q17 48 16 43M16 43Q18 38 24 37" fill="#ffba5f"/>
       </g>
-      <g id="invitation-bud"><circle r="4.4" fill="#eb6425"/><circle r="1.9" fill="#ffe4ac" strokeWidth="1"/></g>
+      <g id={bud}><circle r="4.4" fill="#eb6425"/><circle r="1.9" fill="#ffe4ac" strokeWidth="1"/></g>
      </defs>
      <path d="M44 3V13M40 10H48M38 13H50C54 18 73 17 75 30H13C15 17 34 18 38 13Z" fill="#ffbe6d"/>
      <path d="M39 15Q26 21 27 30M43 15Q38 22 38 30M49 15Q62 21 61 30M45 15Q50 22 50 30M8 30H80V35H8Z" fill="#fff0cb"/>
      <g className="occasion-swag"><path d="M23 36Q44 57 65 36M25 36Q44 49 63 36M44 46V52M40 55Q40 51 44 51T48 55ZM42 57H46"/></g>
-     <use href="#invitation-pillar"/><use href="#invitation-pillar" transform="translate(88 0) scale(-1 1)"/>
-     <use href="#invitation-bud" x="13" y="35"/><use href="#invitation-bud" x="21" y="35"/><use href="#invitation-bud" x="29" y="35"/><use href="#invitation-bud" x="59" y="35"/><use href="#invitation-bud" x="67" y="35"/><use href="#invitation-bud" x="75" y="35"/>
+     <use href={`#${pillar}`}/><use href={`#${pillar}`} transform="translate(88 0) scale(-1 1)"/>
+     {[13, 21, 29, 59, 67, 75].map(x => <use key={x} href={`#${bud}`} x={x} y="35"/>)}
      <path d="M40 72C35 66 43 65 42 60C47 62 46 66 48 65Q51 70 47 72" fill="#fa7624"/>
      <path d="M34 73H54L52 77H36ZM7 77H81M2 77H3M85 77H86"/>
     </svg>
-  ),
+  );
+}
+
+// Separate the moving parts of the existing occasion illustrations.
+export const occasionArt = {
+  wedding: <WeddingArt />,
   business: (
     <svg className="occasion-art" aria-hidden="true" viewBox="0 0 88 82" fill="none" stroke="#9d2617" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
      <path fill="#ffb553" d="M17 66V29L36 23V66M37 66V14L64 6V66M64 36L76 40V66Z"/>

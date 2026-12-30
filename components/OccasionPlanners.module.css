@@ -1,0 +1,95 @@
+.occasion [data-columns="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.occasion [data-celebration][aria-pressed="true"] small { color: #fff1d3; }
+
+.firstStep { margin-top: 16px; }
+.forward { justify-content: flex-end; }
+.preparation { margin-top: clamp(12px, 2vw, 20px); }
+.status { margin-top: 12px; font-size: 13px; color: var(--copy); }
+.status span { color: var(--invitation-gold); }
+
+.guestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 20px);
+}
+.guestCard {
+  --art-size: clamp(72px, 10vw, 140px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 15px 10px;
+  min-width: 0;
+  border: 1px solid var(--invitation-gold);
+  background: var(--paper);
+  font: 600 clamp(17px, 2vw, 23px)/1.2 var(--serif);
+  transition: border-color var(--invitation-ease), color var(--invitation-ease);
+}
+.guestCard :global(.invitation-corners) { inset: 5px; }
+.guestStepper {
+  display: grid;
+  grid-template-columns: clamp(28px, 4vw, 40px) minmax(0, 1fr) clamp(28px, 4vw, 40px);
+  width: min(100%, 144px);
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.guestStepper input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  background: transparent;
+  text-align: center;
+  font: 400 16px/1.3 Poppins, Arial, sans-serif;
+  appearance: textfield;
+}
+.guestStepper input::-webkit-inner-spin-button,
+.guestStepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.guestStepper button {
+  color: var(--accent);
+  font: 500 19px/1 Poppins, Arial, sans-serif;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+.guestStepper :is(input, button):focus-visible { outline-offset: -2px; }
+.guestStepper button:disabled { opacity: .45; cursor: default; }
+.guestStepper button:not(:disabled):active { background: var(--accent); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) {
+  .guestStepper button:not(:disabled):hover:not(:active) { background: var(--warm); }
+}
+.guestCard:focus-within { border-color: var(--accent); color: var(--accent); }
+.guestCard:focus-within > span:has(img) { transform: translateY(-3px) scale(1.04); }
+.guestTotal { margin: 10px 0 0; color: var(--copy); font-size: 14px; }
+.guestTotal strong { margin-inline-start: 7px; color: var(--ink); }
+.editorial {
+  --art-size: clamp(85px, 15vw, 174px);
+  column-gap: clamp(14px, 2.4vw, 32px);
+  padding: clamp(16px, 2.5vw, 30px);
+}
+.editorial textarea { min-height: 115px; }
+.calculated p { margin: 0; }
+.calculated p small { margin-inline-start: 6px; }
+
+@media (hover: hover) {
+  .guestCard:hover, .editorial:hover { border-color: var(--accent); }
+  .guestCard:hover > span:has(img), .editorial:hover > span:has(img) { transform: translateY(-3px) scale(1.04); }
+}
+@media (max-width: 650px) {
+  .occasion [data-columns="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .occasion [data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editorial { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; }
+  .editorial > span:has(img) { grid-row: auto; }
+}
+@media (max-width: 300px) {
+  .occasion [data-columns], .guestGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guestCard > span:has(img), .editorial > span:has(img) { transform: none !important; }
+  .guestStepper button { transition: none; }
+}

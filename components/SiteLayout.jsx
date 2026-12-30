@@ -1,7 +1,9 @@
 import Head from "next/head";
 import Script from "next/script";
+import FloatingWhatsApp from "./FloatingWhatsApp";
 import { HospitalityCloche, HospitalityDecoration } from "./HospitalityArt";
 import OccasionPicker from "./OccasionPicker";
+import OccasionPlanners, { OccasionPlannerLink } from "./OccasionPlanners";
 
 export default function SiteLayout({ page, title, description, children, showContactIntro = true }) {
   return (
@@ -81,6 +83,7 @@ export default function SiteLayout({ page, title, description, children, showCon
               <h3>Email us</h3>
               <a href="mailto:Caters.Gaurav@gmail.com">Caters.Gaurav@gmail.com</a>
               <a href="mailto:Bjnr.Dhaba@gmail.com">Bjnr.Dhaba@gmail.com</a>
+              <OccasionPlannerLink planner="catering-partnership" footer>Catering partnership</OccasionPlannerLink>
             </div>
           </div>
           <div className="footer-end">
@@ -89,6 +92,7 @@ export default function SiteLayout({ page, title, description, children, showCon
           </div>
         </div>
       </footer>
+      <OccasionPlanners page={page} />
 
       <dialog className="planner royal-planner" aria-labelledby="occasion-picker-title">
         <button className="close occasion-dismiss" type="button" aria-label="Close occasion selection" data-close="" autoFocus><svg className="icon" aria-hidden="true"><use href="#close" /></svg></button>
@@ -143,7 +147,7 @@ export default function SiteLayout({ page, title, description, children, showCon
         <div className="viewer-inner">
           <div className="viewer-bar">
             <h2 id="viewer-title">Gallery</h2>
-            <div className="viewer-sets" role="group" aria-label="Photo collection">
+            <div className="viewer-sets" role="group" aria-label="Photo collection" hidden>
               <button data-set="cuisine" type="button">Food &amp; service</button>
               <button data-set="events" type="button">Event archive</button>
               <button data-set="press" type="button">Press</button>
@@ -164,13 +168,15 @@ export default function SiteLayout({ page, title, description, children, showCon
           </div>
           <div className="viewer-caption" aria-live="polite" aria-atomic="true">
             <div><h2>Rajasthani thali</h2><p>Food &amp; service</p></div>
+            <button type="button" className="viewer-all" hidden>All photos</button>
             <span className="viewer-number"></span>
             <a href="assets/images/food.webp" target="_blank" rel="noopener" aria-label="Open full-size image in a new tab"><span>Full size</span><svg className="icon up-right" aria-hidden="true"><use href="#arrow" /></svg></a>
           </div>
           <div className="filmstrip" role="group" aria-label="Select a photo"></div>
         </div>
       </dialog>
-      <Script src="/site.js" strategy="afterInteractive" />
+      <FloatingWhatsApp />
+      <Script src={process.env.NEXT_PUBLIC_SITE_SCRIPT || "/site.js"} strategy="afterInteractive" />
     </>
   );
 }

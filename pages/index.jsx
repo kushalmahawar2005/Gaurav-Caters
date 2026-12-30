@@ -1,3 +1,4 @@
+import Head from "next/head";
 import { HomeMenu, HomePlanning } from "../components/HomeExtras";
 import HomeGallery from "../components/HomeGallery";
 import HomeServices from "../components/HomeServices";
@@ -26,6 +27,9 @@ const heroPhotos = [
   },
 ];
 
+const heroPhoto = name => `assets/images/${name}.webp`;
+const mobilePhoto = name => `assets/images/${name}-mobile.webp`;
+
 export default function HomePage() {
   return (
     <SiteLayout
@@ -33,15 +37,21 @@ export default function HomePage() {
       title="Gaurav Caters | Vegetarian Catering in Rajasthan Since 1999"
       description="Vegetarian catering, professional event service and live food counters for weddings and celebrations. Based in Bijainagar, Rajasthan."
     >
+      <Head>
+        <link rel="preload" as="image" media="(max-width: 735px)" href={mobilePhoto(heroPhotos[0].name)} fetchPriority="high" />
+        <link rel="preload" as="image" media="(width > 735px)" href={heroPhoto(heroPhotos[0].name)} fetchPriority="high" />
+      </Head>
       <main id="main">
         <section className="hero" data-portrait-slide="" aria-label="Catering highlights" aria-roledescription="carousel">
           <div className="hero-images">
             {heroPhotos.map(({ name, className, alt = "" }, index) => (
               <picture key={name} className={`hero-media ${index === 0 ? "selected" : ""}`}>
-                <source media="(max-width: 735px)" srcSet={`assets/images/${name}-mobile.webp`} width="1024" height="1536" type="image/webp" />
+                <source media="(max-width: 735px)" srcSet={index === 0 ? mobilePhoto(name) : undefined}
+                  data-srcset={index === 0 ? undefined : mobilePhoto(name)} width="1024" height="1536" type="image/webp" />
                 <img
                   className={className}
-                  src={`assets/images/${name}.webp`}
+                  src={index === 0 ? heroPhoto(name) : undefined}
+                  data-src={index === 0 ? undefined : heroPhoto(name)}
                   alt={alt}
                   width="1881"
                   height="836"

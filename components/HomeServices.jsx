@@ -56,7 +56,7 @@ export default function HomeServices() {
           <div className="service-kicker"><i aria-hidden="true" />What we offer<i aria-hidden="true" /></div>
           <h2 id="services-heading">Our <em>Services</em></h2>
         </div>
-        <div className="service-cards">
+        <div className="service-cards" id="home-service-cards">
           {services.map(({ id, title, description, width, height, alt }) => (
             <a
               className="service-card"
@@ -77,6 +77,14 @@ export default function HomeServices() {
               </div>
             </a>
           ))}
+        </div>
+        <div className="service-carousel-controls" hidden>
+          <button type="button" aria-label="Previous service" aria-controls="home-service-cards" data-service-scroll="-1">
+            <svg className="icon left" aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+          <button type="button" aria-label="Next service" aria-controls="home-service-cards" data-service-scroll="1">
+            <svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
         </div>
         <p className="service-swipe-hint">Swipe to see more services</p>
       </div>
