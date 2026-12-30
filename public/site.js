@@ -95,9 +95,7 @@ if (hero) {
   const archEdge = hero.querySelector('.royal-arch-edge');
   const playback = hero.querySelector('.hero-playback');
   const text = [hero.querySelector('.hero-copy'), link.querySelector('span')];
-  const mobilePortrait = matchMedia('(max-width: 480px)');
-  const photoRegion = hero.querySelector('.hero-images');
-  const controls = hero.querySelector('.hero-controls');
+  const mobileHero = matchMedia('(max-width: 735px)');
   const slides = [
     [title.innerHTML, description.textContent, '#services', 'Explore Services'],
     ['The Art of<br><em>Service.</em>', 'From welcome drinks to the final course, our team takes care of your guests.', 'services.html#service', 'Service Catering'],
@@ -162,39 +160,29 @@ if (hero) {
     const incoming = media[next];
     const outgoing = media[current];
     try {
-      // A picture or a video uses the same mask on its media surface.
       const image = incoming.querySelector('img');
       if (image) await image.decode();
       else if (incoming.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       if (!motion.matches) {
-        archClip.setAttribute('transform', 'translate(.63 .81) scale(.20 .30)');
-        archEdge.style.opacity = 0;
-        incoming.classList.add('revealing');
-        const transition = reveal();
+        const compact = mobileHero.matches;
+        let transition;
+        if (compact) {
+          incoming.classList.add('crossfading');
+          transition = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 360, easing: 'ease-in-out',
+          }).finished;
+        } else {
+          archClip.setAttribute('transform', 'translate(.63 .81) scale(.20 .30)');
+          archEdge.style.opacity = 0;
+          incoming.classList.add('revealing');
+          transition = reveal();
+        }
         const copyTransition = text.map(element => element.animate(
-          [{ opacity: 1 }, { opacity: 0 }], { duration: 110, delay: 120, fill: 'forwards', easing: 'ease-in-out' }
+          [{ opacity: 1 }, { opacity: 0 }], { duration: 110, delay: compact ? 40 : 120, fill: 'forwards', easing: 'ease-in-out' }
         ));
         await copyTransition[0].finished;
-        const resizePortrait = mobilePortrait.matches && !motion.matches && (current < 2) !== (next < 2);
-        const previousHeights = resizePortrait
-          ? [hero, photoRegion].map(element => element.getBoundingClientRect().height)
-          : [];
-        const previousControlsTop = resizePortrait ? controls.getBoundingClientRect().top : 0;
         current = next;
         updateCopy();
-        if (resizePortrait) {
-          const heights = [hero, photoRegion].map(element => element.getBoundingClientRect().height);
-          const controlOffset = previousControlsTop - controls.getBoundingClientRect().top;
-          const timing = { duration: 240, easing: 'ease-in-out' };
-          [hero, photoRegion].forEach((element, index) => {
-            if (previousHeights[index] !== heights[index]) {
-              element.animate({ height: [`${previousHeights[index]}px`, `${heights[index]}px`] }, timing);
-            }
-          });
-          if (controlOffset) {
-            controls.animate({ translate: [`0 ${controlOffset}px`, '0 0'] }, timing);
-          }
-        }
         copyTransition.forEach(animation => animation.cancel());
         if (!motion.matches) text.forEach(element => element.animate(
           [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-in-out' }
@@ -209,7 +197,7 @@ if (hero) {
     } catch (error) {
       console.warn('Could not prepare the next banner media.', error);
     } finally {
-      incoming.classList.remove('revealing');
+      incoming.classList.remove('revealing', 'crossfading');
       archEdge.style.opacity = 0;
       busy = false;
       schedule();
@@ -1176,6 +1164,7 @@ if (royalJourney) {
 
 // Introduce each section once, without changing the native scrolling behaviour.
 if ('IntersectionObserver' in window && !motion.matches) {
+  const mobileEntrances = '.journey-banner-copy, .gallery-guests > h3, .contact-details';
   function countUp(element) {
     const total = Number(element.textContent);
     const duration = Number(element.dataset.count) || 1120;
@@ -1194,8 +1183,9 @@ if ('IntersectionObserver' in window && !motion.matches) {
       entrances.unobserve(target);
       if (motion.matches) continue;
       if (target.matches('[data-count]')) countUp(target);
-      else target.classList.add('arrived');
+      else target.classList.add(target.matches(mobileEntrances) ? 'mobile-arrived' : 'arrived');
     }
   }, { rootMargin: '0px 0px -20px 0px' });
   document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live').forEach(node => entrances.observe(node));
+  document.querySelectorAll(mobileEntrances).forEach(node => entrances.observe(node));
 }

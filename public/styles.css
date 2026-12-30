@@ -237,6 +237,7 @@ sup { font: 400 .35em Poppins, sans-serif; vertical-align: top; position: relati
 .hero-images { z-index: -2; overflow: hidden; }
 .hero-images > .hero-media { visibility: hidden; }
 .hero-images > .hero-media.selected { visibility: visible; z-index: 0; }
+.hero-images > .hero-media.crossfading { visibility: visible; z-index: 1; }
 .hero-images > .hero-media.revealing { visibility: visible; z-index: 1; clip-path: url(#royal-arch-clip); }
 .hero-images .hero-wedding-photo { transform-origin: 72% 72%; }
 .hero-images .hero-live-photo { transform-origin: 64% 57%; }
@@ -4056,6 +4057,39 @@ dialog[open] { animation: appear .23s ease-out; }
   .route.arrived li:nth-child(2) { animation-delay: .15s; }
   .route.arrived li:nth-child(3) { animation-delay: .3s; }
   .route.arrived li:nth-child(4) { animation-delay: .45s; }
+
+  @media (max-width: 735px) {
+    .hero-content > .eyebrow,
+    .hero-copy,
+    .hero-actions,
+    .hero-controls {
+      animation: mobile-entrance .42s var(--ease) backwards;
+    }
+    .hero-copy { animation-delay: 55ms; }
+    .hero-actions { animation-delay: 105ms; }
+    .hero-controls { animation-delay: 150ms; }
+
+    .mobile-arrived,
+    :is(.reveal,.section-heading).arrived {
+      animation: mobile-entrance .46s var(--ease) backwards;
+    }
+
+    :is(.viewer,.gallery-collection,.occasion-detail,.planner)[open] {
+      animation: mobile-entrance .28s var(--ease) backwards;
+    }
+    :is(.viewer,.gallery-collection,.occasion-detail,.planner)[open]::backdrop {
+      animation: mobile-backdrop .22s ease-out backwards;
+    }
+    :is(.menu-trigger,.mobile-navigation-close) { transition: scale .15s var(--ease); }
+    :is(.menu-trigger,.mobile-navigation-close):active { scale: .92; }
+  }
+}
+
+@keyframes mobile-entrance {
+  from { opacity: .45; translate: 0 10px; }
+}
+@keyframes mobile-backdrop {
+  from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
