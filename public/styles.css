@@ -2215,13 +2215,24 @@ dialog[open] { animation: appear .23s ease-out; }
 }
 
 @media (max-width: 735px) {
-  .hero { background: #1c0904; }
-  .hero-inner { min-height: 0; display: block; padding-top: clamp(218px,63vw,330px); padding-bottom: 22px; }
-  .hero-images { height: clamp(350px,93vw,480px); }
+  .hero {
+    --hero-min-height: calc(100svh - var(--header) - 120px);
+    background: #1c0904;
+  }
+  .hero-inner {
+    min-height: var(--hero-min-height);
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: end;
+    padding-block: clamp(218px,63vw,330px) 22px;
+  }
   .hero-images img { object-position: 88% 50%; }
   .hero-images .hero-wedding-photo { object-position: 82% 64%; transform-origin: 60% 65%; }
   .hero-images .hero-live-photo { object-position: 92% center; transform-origin: 32% 54%; }
-  .hero-images::after { height: clamp(350px,93vw,480px); background: linear-gradient(0deg,#1c0904 0%,#1c0904e8 20%,#1c09044d 43%,transparent 68%); }
+  .hero-images::after {
+    background: radial-gradient(ellipse at 0% 54%, #1c09045c, transparent 78%),
+                linear-gradient(180deg, transparent 15%, #1c09041c 28%, #1c09048f 57%, #1c0904db);
+  }
   .hero .eyebrow { letter-spacing: .145em; gap: 11px; }
   .hero h1 { font-size: clamp(50px,14vw,76px); margin: 17px 0 21px; }
   .hero-copy p { font-size: 14px; max-width: 440px; line-height: 1.72; text-wrap: pretty; }
@@ -2384,21 +2395,11 @@ dialog[open] { animation: appear .23s ease-out; }
 }
 @media (max-width: 480px) {
   .hero:is([data-portrait-slide], .hero-live-copy) { touch-action: pan-y pinch-zoom; }
-  .hero:is([data-portrait-slide], .hero-live-copy) .hero-images,
-  .hero:is([data-portrait-slide], .hero-live-copy) .hero-images::after { height: 100%; }
   .hero .hero-cuisine-photo { object-position: 72% center; transform-origin: 73% 52%; }
   .hero .hero-wedding-photo { object-position: 73% center; transform-origin: 64% 58%; }
   .hero .hero-live-photo { object-position: 60% center; transform-origin: 73% 54%; }
-  .hero:is([data-portrait-slide], .hero-live-copy) .hero-images::after {
-    background: radial-gradient(ellipse at 0% 54%, #1c09045c, transparent 78%),
-                linear-gradient(180deg, transparent 15%, #1c09041c 28%, #1c09048f 57%, #1c0904db);
-  }
   .hero:is([data-portrait-slide], .hero-live-copy) .hero-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: end;
-    min-height: 125vw;
+    min-height: max(135vw, var(--hero-min-height));
     padding-block: clamp(88px, 26vw, 130px) 68px;
   }
   .hero:is([data-portrait-slide], .hero-live-copy) h1 {
@@ -2436,6 +2437,7 @@ dialog[open] { animation: appear .23s ease-out; }
   .hero--mobile-artwork:where(:not([data-portrait-slide], .hero-live-copy)) .hero-inner {
     position: absolute;
     inset: 0;
+    min-height: 0;
     padding: 0;
   }
   /* Keep the integrated artwork's text available as real headings and copy. */
