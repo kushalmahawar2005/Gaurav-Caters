@@ -113,6 +113,7 @@
   border: 1px solid var(--invitation-gold);
   transition: background-color 220ms ease, color 220ms ease;
 }
+.actions a.copy:active { background: var(--warm); box-shadow: inset 0 0 0 1px var(--accent); }
 .copy:disabled { opacity: .65; cursor: default; }
 .copyLabel { display: grid; place-items: center; }
 .copyLabel span { grid-area: 1 / 1; }

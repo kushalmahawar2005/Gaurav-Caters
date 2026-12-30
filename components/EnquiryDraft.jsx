@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { whatsAppUrl } from "./FloatingWhatsApp";
 import buttons from "./WeddingPlanner.module.css";
 import styles from "./EnquiryDraft.module.css";
 
@@ -151,6 +152,9 @@ export default function EnquiryDraft({
               <span>{copyStatus === "Copied" ? "Copied" : "Copy enquiry"}</span>
             </span>
           </button>
+          {hasDraft ? <a className={styles.copy} href={whatsAppUrl(draft)} target="_blank" rel="noopener noreferrer">
+            <img src="/assets/whatsapp.svg" width="22" height="22" alt="" />Continue with WhatsApp
+          </a> : <button className={styles.copy} type="button" disabled><img src="/assets/whatsapp.svg" width="22" height="22" alt="" />Continue with WhatsApp</button>}
           {hasDraft
             ? <a href={email} className={`${buttons.primary} ${styles.email}`}>{emailButton}</a>
             : <button type="button" disabled className={`${buttons.primary} ${styles.email}`}>{emailButton}</button>}

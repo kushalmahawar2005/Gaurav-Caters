@@ -6,11 +6,35 @@ import OccasionPicker from "./OccasionPicker";
 import OccasionPlanners, { OccasionPlannerLink } from "./OccasionPlanners";
 
 export default function SiteLayout({ page, title, description, children, showContactIntro = true }) {
+  const origin = process.env.NEXT_PUBLIC_SITE_URL;
+  const pagePath = page === "home" ? "/" : `/${page}.html`;
+  const imagePath = "/assets/images/social-preview.jpg";
+  const shareImage = origin ? new URL(imagePath, origin).href : imagePath;
+  const shareTitle = page === "home" ? "Gaurav Caters | Every Occasion, Beautifully Served" : title;
+  const shareDescription = page === "home"
+    ? "Premium vegetarian catering, professional service and live food counters for weddings, corporate events and celebrations."
+    : description;
+  const imageAlt = "A traditional vegetarian thali from Gaurav Caters";
   return (
     <>
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Gaurav Caters" />
+        <meta property="og:title" content={shareTitle} />
+        <meta property="og:description" content={shareDescription} />
+        {origin && <meta property="og:url" content={new URL(pagePath, origin).href} />}
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={shareTitle} />
+        <meta name="twitter:description" content={shareDescription} />
+        <meta name="twitter:image" content={shareImage} />
+        <meta name="twitter:image:alt" content={imageAlt} />
       </Head>
       <a className="skip-link" href="#main">Skip to content</a>
       <svg className="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

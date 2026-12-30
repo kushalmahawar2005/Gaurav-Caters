@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { occasionArt } from "./OccasionArt";
+import { ResumePlan, usePlannerSession } from "./PlannerSession";
 import EnquiryDraft from "./EnquiryDraft";
 import { InvitationCorners, InvitationOrnament } from "./RoyalInvitation";
 import { readFoodMenuVisit } from "./foodCateringContext";
@@ -113,7 +114,6 @@ export default function WeddingPlanner() {
   const trigger = useRef(null);
   const scroller = useRef(null);
   const heading = useRef(null);
-  const lastFoodMenuVisit = useRef(null);
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState(celebrations[3]);
@@ -126,26 +126,34 @@ export default function WeddingPlanner() {
   const [enquiryHeight, setEnquiryHeight] = useState(0);
   const [earliestDate, setEarliestDate] = useState("");
 
+  const session = usePlannerSession("weddings", { step, functions, service, counters, ideas, details, draftEdit, enquiryHeight, previewName: preview?.name ?? "" }, plan => {
+    setStep(plan.step);
+    setFunctions(plan.functions);
+    setService(plan.service);
+    setCounters(plan.counters);
+    setIdeas(plan.ideas);
+    setDetails(plan.details);
+    setDraftEdit(plan.draftEdit);
+    setEnquiryHeight(plan.enquiryHeight);
+    setPreview(celebrations.find(item => item.name === plan.previewName) ?? celebrations[3]);
+  });
+
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    if (!dialog.current?.open) return;
+    if (!dialog.current?.open || session.pending) return;
     scroller.current.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
-  }, [step]);
+  }, [step, session.pending]);
 
   function openPlanner() {
     const liveCounterChoices = trigger.current.dataset.liveCounterChoices;
-    if (liveCounterChoices) {
-      delete trigger.current.dataset.liveCounterChoices;
-      setService("Live counters");
-      setCounters(JSON.parse(liveCounterChoices));
-      setDraftEdit(null);
-    } else {
-      const visit = readFoodMenuVisit(trigger.current);
-      if (visit !== null && visit !== lastFoodMenuVisit.current) setService("Food catering");
-      lastFoodMenuVisit.current = visit;
-    }
+    delete trigger.current.dataset.liveCounterChoices;
+    session.open({
+      step: 0, functions: ["Wedding"], previewName: celebrations[3].name,
+      service: liveCounterChoices ? "Live counters" : readFoodMenuVisit(trigger.current) !== null ? "Food catering" : services[0],
+      counters: liveCounterChoices ? JSON.parse(liveCounterChoices) : [], ideas: [], details: {}, draftEdit: null, enquiryHeight: 0,
+    });
     const now = new Date();
     setEarliestDate(new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
     dialog.current.showModal();
@@ -171,9 +179,9 @@ export default function WeddingPlanner() {
         Plan your wedding <Arrow />
       </button>
       {mounted && createPortal(<dialog ref={dialog} id="wedding-planner" className={styles.dialog} aria-labelledby="wedding-planner-title"
-        onClose={() => trigger.current.focus({ preventScroll: true })}
+        onClose={() => { session.close(); trigger.current.focus({ preventScroll: true }); }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current.close(); }}>
-        <div ref={scroller} className={styles.scroller} style={step === 3 ? { blockSize: `min(${enquiryHeight}px, 940px, 94dvh)` } : undefined}>
+        <div ref={scroller} className={styles.scroller} style={!session.pending && step === 3 ? { blockSize: `min(${enquiryHeight}px, 940px, 94dvh)` } : undefined}>
           <div className={styles.shell}>
             <InvitationCorners />
             <div className={styles.closeRow}>
@@ -184,8 +192,9 @@ export default function WeddingPlanner() {
               <h2 id="wedding-planner-title">Plan your <em>wedding.</em></h2>
               <p>Choose the celebrations and catering ideas that feel right for your day.</p>
             </header>
+            {session.pending ? <ResumePlan choose={session.choose} /> : <>
             <Progress step={step} goTo={setStep} />
-            <section className={styles.stage} aria-labelledby="wedding-step-title">
+            <section className={styles.stage} onClickCapture={session.markChanged} onChangeCapture={session.markChanged} aria-labelledby="wedding-step-title">
               {step !== 3 && <>
                 <h3 ref={heading} id="wedding-step-title" tabIndex={-1}>{["Choose your celebrations", "Curate your catering", "Tell us about your event"][step]}</h3>
                 <p className={styles.intro}>{["Select one or more wedding functions.", "Choose ideas to discuss with the team. Menus are not confirmed yet.", "Share the details you already know."][step]}</p>
@@ -249,7 +258,7 @@ export default function WeddingPlanner() {
                 closing="Please confirm menu availability and share your recommendations."
                 edit={draftEdit} onEdit={setDraftEdit} onEditDetails={() => setStep(2)}
                 headingId="wedding-step-title" headingRef={heading} />}
-            </section>
+            </section></>}
           </div>
         </div>
         <svg className={styles.filters} width="0" height="0" aria-hidden="true">

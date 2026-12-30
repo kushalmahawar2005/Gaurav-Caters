@@ -3,11 +3,15 @@ const whatsAppContact = {
   message: "Hello Gaurav Caters! I would like to enquire about your catering services.",
 };
 
+export function whatsAppUrl(message = whatsAppContact.message) {
+  return `https://wa.me/${whatsAppContact.number}?text=${encodeURIComponent(message)}`;
+}
+
 export default function FloatingWhatsApp() {
   return (
     <a
       className="floating-whatsapp"
-      href={`https://wa.me/${whatsAppContact.number}?text=${encodeURIComponent(whatsAppContact.message)}`}
+      href={whatsAppUrl()}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Gaurav Caters on WhatsApp"
