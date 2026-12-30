@@ -70,10 +70,10 @@ function addSlideControls(element, move, canSwipe = () => true) {
   });
   let start;
   element.addEventListener('touchstart', event => {
-    start = canSwipe() && event.touches.length === 1 ? event.touches[0] : null;
+    start = canSwipe(event) && event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
   element.addEventListener('touchend', event => {
-    if (!start || !canSwipe()) return;
+    if (!start || !canSwipe(event)) return;
     const end = event.changedTouches[0];
     const distance = start.clientX - end.clientX;
     if (Math.abs(distance) > 48 && Math.abs(distance) > 1.6 * Math.abs(start.clientY - end.clientY)) {
@@ -663,7 +663,9 @@ document.querySelectorAll('[data-gallery]').forEach(link => {
   });
 });
 sets.forEach(tab => tab.addEventListener('click', () => showPhoto(tab.dataset.set, 0)));
-addSlideControls(viewer, step => showPhoto(album, position + step), () => zoomLevel === 0);
+const compactViewer = matchMedia('(max-width: 735px)');
+addSlideControls(viewer, step => showPhoto(album, position + step),
+  event => zoomLevel === 0 && (!compactViewer.matches || photoArea.contains(event.target)));
 
 const heritageGallery = document.querySelector('.heritage-gallery');
 if (heritageGallery) {
