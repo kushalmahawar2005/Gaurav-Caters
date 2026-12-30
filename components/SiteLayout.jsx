@@ -21,14 +21,19 @@ export default function SiteLayout({ page, title, description, children, showCon
       <header className="masthead">
         <div className="wrap masthead-inner">
           <a className="brand" href="index.html" aria-label="Gaurav Caters home"><img src="assets/gaurav-caters.svg" width="148" height="63" alt="Gaurav Caters" /></a>
-          <nav className="navigation" id="navigation" data-page={page} aria-label="Main">
-            <a href="index.html" data-nav-section="home" aria-current={page === "home" ? "page" : undefined}><span>Home</span></a>
-            <a href="services.html" data-nav-section="services" aria-current={page === "services" ? "page" : undefined}><span>Services</span></a>
-            <a href="journey.html" data-nav-section="journey" aria-current={page === "journey" ? "page" : undefined}><span>Our Journey</span></a>
-            <a href={page === "home" ? "#gallery" : "index.html#gallery"} data-nav-section="gallery"><span>Gallery</span></a>
-            <a href="#contact" data-nav-section="contact"><span>Contact</span></a>
-            <span className="navigation-current-thread" aria-hidden="true" hidden />
-          </nav>
+          <div className="mobile-navigation" id="mobile-navigation">
+            <button className="mobile-navigation-close" type="button" aria-label="Close menu">
+              <svg className="icon" aria-hidden="true"><use href="#close" /></svg>
+            </button>
+            <nav className="navigation" data-page={page} aria-label="Main">
+              <a href="index.html" data-nav-section="home" aria-current={page === "home" ? "page" : undefined}><span>Home</span></a>
+              <a href="services.html" data-nav-section="services" aria-current={page === "services" ? "page" : undefined}><span>Services</span></a>
+              <a href="journey.html" data-nav-section="journey" aria-current={page === "journey" ? "page" : undefined}><span>Our Journey</span></a>
+              <a href={page === "home" ? "#gallery" : "index.html#gallery"} data-nav-section="gallery"><span>Gallery</span></a>
+              <a href="#contact" data-nav-section="contact"><span>Contact</span></a>
+              <span className="navigation-current-thread" aria-hidden="true" hidden />
+            </nav>
+          </div>
           <a className="button" data-plan="" href="mailto:Caters.Gaurav@gmail.com" aria-haspopup="dialog">
             <svg className="cloche" viewBox="0 0 40 32" aria-hidden="true">
               <g className="cloche-cover">
@@ -40,7 +45,7 @@ export default function SiteLayout({ page, title, description, children, showCon
             Plan an Event
             <svg className="chevron" viewBox="0 0 16 10" aria-hidden="true"><path d="m1 1 7 7 7-7" /></svg>
           </a>
-          <button className="menu-trigger" type="button" aria-label="Open menu" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
+          <button className="menu-trigger" type="button" aria-label="Open menu" aria-controls="mobile-navigation" aria-haspopup="dialog" aria-expanded="false"><span></span><span></span></button>
         </div>
       </header>
       {children}

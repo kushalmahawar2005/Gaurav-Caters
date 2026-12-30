@@ -86,6 +86,7 @@ export default function HomeServices() {
             <svg className="icon" aria-hidden="true"><use href="#arrow" /></svg>
           </button>
         </div>
+        <p className="service-swipe-hint">Swipe to see more services</p>
       </div>
     </section>
   );

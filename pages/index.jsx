@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { HomeMenu, HomePlanning } from "../components/HomeExtras";
 import HomeGallery from "../components/HomeGallery";
 import HomeServices from "../components/HomeServices";
@@ -25,20 +23,10 @@ const heroPhotos = [
     name: "hero-live",
     className: "hero-live-photo",
     alt: "A chef lifts a fresh jalebi above a traditional kadai.",
-    mobileAlt: "Live Food Counters. Pure vegetarian catering with hot jalebis, crisp dosas and fresh fruit coolers made to order. A chef lifts a jalebi above a copper kadai.",
   },
 ];
 
-const mobilePhoto = name => `assets/images/${name}-mobile.webp`;
-
-export function getStaticProps() {
-  const hasMobileArtwork = heroPhotos.filter(({ mobileAlt }) => mobileAlt).every(({ name }) => (
-    existsSync(join(process.cwd(), "public", mobilePhoto(name)))
-  ));
-  return { props: { hasMobileArtwork } };
-}
-
-export default function HomePage({ hasMobileArtwork }) {
+export default function HomePage() {
   return (
     <SiteLayout
       page="home"
@@ -46,17 +34,15 @@ export default function HomePage({ hasMobileArtwork }) {
       description="Vegetarian catering, professional event service and live food counters for weddings and celebrations. Based in Bijainagar, Rajasthan."
     >
       <main id="main">
-        <section className={hasMobileArtwork ? "hero hero--mobile-artwork" : "hero"} data-portrait-slide="" aria-label="Catering highlights" aria-roledescription="carousel">
+        <section className="hero" data-portrait-slide="" aria-label="Catering highlights" aria-roledescription="carousel">
           <div className="hero-images">
-            {heroPhotos.map(({ name, className, mobileAlt, alt = "" }, index) => (
+            {heroPhotos.map(({ name, className, alt = "" }, index) => (
               <picture key={name} className={`hero-media ${index === 0 ? "selected" : ""}`}>
-                {hasMobileArtwork && mobileAlt && className !== "hero-live-photo" && (
-                  <source media="(max-width: 480px)" srcSet={mobilePhoto(name)} width="1080" height="1350" type="image/webp" />
-                )}
+                <source media="(max-width: 735px)" srcSet={`assets/images/${name}-mobile.webp`} width="1024" height="1536" type="image/webp" />
                 <img
                   className={className}
                   src={`assets/images/${name}.webp`}
-                  alt={alt || (hasMobileArtwork ? mobileAlt ?? "" : "")}
+                  alt={alt}
                   width="1881"
                   height="836"
                   fetchPriority={index === 0 ? "high" : "low"}

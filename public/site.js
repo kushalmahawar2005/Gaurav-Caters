@@ -2,31 +2,57 @@
 
 const menuButton = document.querySelector('.menu-trigger');
 const menu = document.querySelector('.navigation');
+const menuPanel = menu.closest('.mobile-navigation');
+const menuClose = menuPanel.querySelector('.mobile-navigation-close');
+const lastMenuLink = menu.querySelector('a:last-of-type');
+const mobileMenu = matchMedia('(max-width: 920px)');
+const menuBackground = [...document.querySelectorAll('main, .footer, .skip-link, .masthead-inner > :not(.mobile-navigation)')]
+  .filter(element => !element.inert);
 
 function setMenu(open) {
   menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menu.classList.toggle('opened', open);
+  menuPanel.classList.toggle('opened', open);
+  menuPanel.inert = mobileMenu.matches && !open;
+  for (const element of menuBackground) element.inert = open;
+
+  if (open) {
+    menuPanel.setAttribute('role', 'dialog');
+    menuPanel.setAttribute('aria-modal', 'true');
+    menuPanel.setAttribute('aria-label', 'Site menu');
+    menuClose.focus({ preventScroll: true });
+  } else {
+    menuPanel.removeAttribute('role');
+    menuPanel.removeAttribute('aria-modal');
+    menuPanel.removeAttribute('aria-label');
+  }
 }
 
-menuButton.addEventListener('click', event => {
-  const open = !menu.classList.contains('opened');
-  setMenu(open);
-  if (open && event.detail === 0) menu.querySelector('a').focus({ preventScroll: true });
+function closeMenu() {
+  setMenu(false);
+  menuButton.focus({ preventScroll: true });
+}
+
+setMenu(false);
+menuButton.addEventListener('click', () => setMenu(true));
+menuClose.addEventListener('click', closeMenu);
+menu.addEventListener('click', event => {
+  if (menuPanel.classList.contains('opened') && event.target.closest('a[href]')) closeMenu();
 });
-document.addEventListener('click', event => {
-  if (!menuButton.contains(event.target)) setMenu(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.classList.contains('opened')) {
-    setMenu(false);
-    menuButton.focus({ preventScroll: true });
+menuPanel.addEventListener('keydown', event => {
+  if (!menuPanel.classList.contains('opened')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMenu();
+  } else if (event.key === 'Tab' && document.activeElement === (event.shiftKey ? menuClose : lastMenuLink)) {
+    event.preventDefault();
+    (event.shiftKey ? lastMenuLink : menuClose).focus();
   }
 });
-document.addEventListener('focusin', event => {
-  if (!event.target.closest('.masthead')) setMenu(false);
+mobileMenu.addEventListener('change', () => {
+  const wasOpen = menuPanel.classList.contains('opened');
+  setMenu(false);
+  if (wasOpen) (menu.querySelector('[aria-current]') || menu.querySelector('a')).focus({ preventScroll: true });
 });
-matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
 
 // Navigation shared by the homepage carousel and the gallery.
 function addSlideControls(element, move, canSwipe = () => true) {
@@ -44,10 +70,10 @@ function addSlideControls(element, move, canSwipe = () => true) {
   });
   let start;
   element.addEventListener('touchstart', event => {
-    start = canSwipe() && event.touches.length === 1 ? event.touches[0] : null;
+    start = canSwipe(event) && event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
   element.addEventListener('touchend', event => {
-    if (!start || !canSwipe()) return;
+    if (!start || !canSwipe(event)) return;
     const end = event.changedTouches[0];
     const distance = start.clientX - end.clientX;
     if (Math.abs(distance) > 48 && Math.abs(distance) > 1.6 * Math.abs(start.clientY - end.clientY)) {
@@ -69,9 +95,7 @@ if (hero) {
   const archEdge = hero.querySelector('.royal-arch-edge');
   const playback = hero.querySelector('.hero-playback');
   const text = [hero.querySelector('.hero-copy'), link.querySelector('span')];
-  const mobilePortrait = matchMedia('(max-width: 480px)');
-  const photoRegion = hero.querySelector('.hero-images');
-  const controls = hero.querySelector('.hero-controls');
+  const mobileHero = matchMedia('(max-width: 735px)');
   const slides = [
     [title.innerHTML, description.textContent, '#services', 'Explore Services'],
     ['The Art of<br><em>Service.</em>', 'From welcome drinks to the final course, our team takes care of your guests.', 'services.html#service', 'Service Catering'],
@@ -137,39 +161,29 @@ if (hero) {
     const incoming = media[next];
     const outgoing = media[current];
     try {
-      // A picture or a video uses the same mask on its media surface.
       const image = incoming.querySelector('img');
       if (image) await image.decode();
       else if (incoming.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       if (!motion.matches) {
-        archClip.setAttribute('transform', 'translate(.63 .81) scale(.20 .30)');
-        archEdge.style.opacity = 0;
-        incoming.classList.add('revealing');
-        const transition = reveal();
+        const compact = mobileHero.matches;
+        let transition;
+        if (compact) {
+          incoming.classList.add('crossfading');
+          transition = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 360, easing: 'ease-in-out',
+          }).finished;
+        } else {
+          archClip.setAttribute('transform', 'translate(.63 .81) scale(.20 .30)');
+          archEdge.style.opacity = 0;
+          incoming.classList.add('revealing');
+          transition = reveal();
+        }
         const copyTransition = text.map(element => element.animate(
-          [{ opacity: 1 }, { opacity: 0 }], { duration: 110, delay: 120, fill: 'forwards', easing: 'ease-in-out' }
+          [{ opacity: 1 }, { opacity: 0 }], { duration: 110, delay: compact ? 40 : 120, fill: 'forwards', easing: 'ease-in-out' }
         ));
         await copyTransition[0].finished;
-        const resizePortrait = mobilePortrait.matches && !motion.matches && (current < 2) !== (next < 2);
-        const previousHeights = resizePortrait
-          ? [hero, photoRegion].map(element => element.getBoundingClientRect().height)
-          : [];
-        const previousControlsTop = resizePortrait ? controls.getBoundingClientRect().top : 0;
         current = next;
         updateCopy();
-        if (resizePortrait) {
-          const heights = [hero, photoRegion].map(element => element.getBoundingClientRect().height);
-          const controlOffset = previousControlsTop - controls.getBoundingClientRect().top;
-          const timing = { duration: 240, easing: 'ease-in-out' };
-          [hero, photoRegion].forEach((element, index) => {
-            if (previousHeights[index] !== heights[index]) {
-              element.animate({ height: [`${previousHeights[index]}px`, `${heights[index]}px`] }, timing);
-            }
-          });
-          if (controlOffset) {
-            controls.animate({ translate: [`0 ${controlOffset}px`, '0 0'] }, timing);
-          }
-        }
         copyTransition.forEach(animation => animation.cancel());
         if (!motion.matches) text.forEach(element => element.animate(
           [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-in-out' }
@@ -184,7 +198,7 @@ if (hero) {
     } catch (error) {
       console.warn('Could not prepare the next banner media.', error);
     } finally {
-      incoming.classList.remove('revealing');
+      incoming.classList.remove('revealing', 'crossfading');
       archEdge.style.opacity = 0;
       busy = false;
       schedule();
@@ -806,13 +820,15 @@ sets.forEach(tab => tab.addEventListener('click', () => {
   if (tab.dataset.set === 'cuisine') showGalleryCollection();
   else showPhoto(tab.dataset.set, 0);
 }));
+const compactViewer = matchMedia('(max-width: 735px)');
 addSlideControls(viewer, step => {
   if (viewer.hasAttribute('data-gallery-grid')) {
     const buttons = [...filmstrip.children];
     const index = buttons.indexOf(document.activeElement);
     if (index !== -1) buttons[(index + step + buttons.length) % buttons.length].focus();
   } else showPhoto(album, position + step);
-}, () => zoomLevel === 0 && !viewer.hasAttribute('data-gallery-grid'));
+}, event => zoomLevel === 0 && !viewer.hasAttribute('data-gallery-grid') &&
+  (!compactViewer.matches || photoArea.contains(event.target)));
 
 const heritageGallery = document.querySelector('.heritage-gallery');
 if (heritageGallery) {
@@ -1349,6 +1365,7 @@ if (royalJourney) {
 
 // Introduce each section once, without changing the native scrolling behaviour.
 if ('IntersectionObserver' in window && !motion.matches) {
+  const mobileEntrances = '.journey-banner-copy, .gallery-guests > h3, .contact-details';
   function countUp(element) {
     const total = Number(element.textContent);
     const duration = Number(element.dataset.count) || 1120;
@@ -1367,8 +1384,9 @@ if ('IntersectionObserver' in window && !motion.matches) {
       entrances.unobserve(target);
       if (motion.matches) continue;
       if (target.matches('[data-count]')) countUp(target);
-      else target.classList.add('arrived');
+      else target.classList.add(target.matches(mobileEntrances) ? 'mobile-arrived' : 'arrived');
     }
   }, { rootMargin: '0px 0px -20px 0px' });
   document.querySelectorAll('.reveal, [data-count], [data-journey-served], .signature-photo, .split-list > div, .event-grid a, .press-links a, .contact-intro:not(.hospitality-cta) > .wrap, .hospitality-cta, .chapter > *, .section-heading, .offerings, .home-menu, .dhaba-live, .events-cater-grid, .food-catering-banner, .live-counter-selection').forEach(node => entrances.observe(node));
+  document.querySelectorAll(mobileEntrances).forEach(node => entrances.observe(node));
 }
