@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { InvitationCorners, InvitationOrnament } from "./RoyalInvitation";
+import { ResumePlan, usePlannerSession } from "./PlannerSession";
 import EnquiryDraft from "./EnquiryDraft";
 import { occasionArt } from "./OccasionArt";
 import WeddingPlanner, {
@@ -122,7 +123,6 @@ function OccasionPlanner({ plannerKey, config, request }) {
   const dialog = useRef(null);
   const scroller = useRef(null);
   const heading = useRef(null);
-  const lastFoodMenuVisit = useRef(null);
   const [step, setStep] = useState(0);
   const [preview, setPreview] = useState(config.options?.[0]);
   const [selected, setSelected] = useState([]);
@@ -135,6 +135,19 @@ function OccasionPlanner({ plannerKey, config, request }) {
   const [enquiryHeight, setEnquiryHeight] = useState(0);
   const progressLabels = useMemo(() => [config.step, "Catering", "Event details", "Enquiry"], [config.step]);
   const birthday = config.mode === "counts";
+  const session = usePlannerSession(plannerKey, { step, selected, counts, note, service, catering, details, draftEdit, enquiryHeight, previewName: preview?.name ?? "" }, plan => {
+    setStep(plan.step);
+    setSelected(plan.selected);
+    setCounts(plan.counts);
+    setNote(plan.note);
+    setService(plan.service);
+    setCatering(plan.catering);
+    setDetails(plan.details);
+    setDraftEdit(plan.draftEdit);
+    setEnquiryHeight(plan.enquiryHeight);
+    setPreview(config.options?.find(item => item.name === plan.previewName) ?? config.options?.[0]);
+  });
+
   const guestTotal = ["Children", "Adults"].reduce((sum, name) => {
     const count = Number(counts[name]);
     return sum + (Number.isSafeInteger(count) && count >= 0 ? count : 0);
@@ -144,27 +157,22 @@ function OccasionPlanner({ plannerKey, config, request }) {
   const intro = [config.intro, "Choose ideas to discuss with the team. Menus are not confirmed yet.", "Share the details you already know."][step];
 
   useEffect(() => {
-    const visit = readFoodMenuVisit(request.trigger);
-    if (visit !== null && visit !== lastFoodMenuVisit.current) setService("Food catering");
-    lastFoodMenuVisit.current = visit;
-    if (request.counters) {
-      setService("Live counters");
-      setCatering(previous => ({
-        ...Object.fromEntries(Object.entries(previous).filter(([, group]) => group !== "counter")),
-        ...Object.fromEntries(request.counters.map(name => [name, "counter"])),
-      }));
-      setDraftEdit(null);
-    }
+    session.open({
+      step: 0, selected: [], counts: {}, note: "", previewName: config.options?.[0]?.name ?? "",
+      service: request.counters ? "Live counters" : readFoodMenuVisit(request.trigger) !== null ? "Food catering" : services.includes(request.service) ? request.service : services[0],
+      catering: Object.fromEntries((request.counters ?? []).map(name => [name, "counter"])),
+      details: {}, draftEdit: null, enquiryHeight: 0,
+    });
     dialog.current.showModal();
     scroller.current.scrollTop = 0;
     warmPlannerArt([...cateringIdeas, ...fields]);
   }, [request]);
 
   useEffect(() => {
-    if (!dialog.current?.open) return;
+    if (!dialog.current?.open || session.pending) return;
     scroller.current.scrollTop = 0;
-    heading.current.focus({ preventScroll: true });
-  }, [step]);
+    heading.current?.focus({ preventScroll: true });
+  }, [step, session.pending]);
 
   const goTo = useCallback(next => {
     if (next === 3) setEnquiryHeight(scroller.current.clientHeight);
@@ -202,15 +210,16 @@ function OccasionPlanner({ plannerKey, config, request }) {
   return createPortal(
     <dialog ref={dialog} className={`${styles.dialog} ${layout.occasion}`} data-occasion-dialog={plannerKey} aria-labelledby={titleId}
       style={{ "--planner-art-gold": `url("#occasion-gold-${plannerKey}")` }}
-      onClose={() => request.trigger?.focus({ preventScroll: true })}
+      onClose={() => { session.close(); request.trigger?.focus({ preventScroll: true }); }}
       onClick={event => { if (event.target === event.currentTarget) dialog.current.close(); }}>
-      <div className={styles.scroller} ref={scroller} style={step === 3 ? { blockSize: `min(${enquiryHeight}px, 940px, 94dvh)` } : undefined}>
+      <div className={styles.scroller} ref={scroller} style={!session.pending && step === 3 ? { blockSize: `min(${enquiryHeight}px, 940px, 94dvh)` } : undefined}>
         <div className={styles.shell}>
           <InvitationCorners />
           <div className={styles.closeRow}><button type="button" className={styles.close} aria-label="Close planner" onClick={() => dialog.current.close()}>×</button></div>
           <header className={styles.header}><InvitationOrnament /><h2 id={titleId}>{config.lead || "Plan your"} <em>{config.accent}.</em></h2></header>
-          <Progress step={step} goTo={goTo} labels={progressLabels} title="Planning progress" />
-          <section className={styles.stage} aria-labelledby={headingId}>
+          {session.pending ? <ResumePlan choose={session.choose} /> : <>
+            <Progress step={step} goTo={goTo} labels={progressLabels} title="Planning progress" />
+          <section className={styles.stage} onClickCapture={session.markChanged} onChangeCapture={session.markChanged} aria-labelledby={headingId}>
             {step !== 3 && <h3 ref={heading} id={headingId} tabIndex={-1}>{[config.heading, "Curate your catering", "Tell us about your event"][step]}</h3>}
             {intro && <p className={styles.intro}>{intro}</p>}
             {step === 0 && (
@@ -263,7 +272,7 @@ function OccasionPlanner({ plannerKey, config, request }) {
               closing="Please confirm availability and share your recommendations."
               edit={draftEdit} onEdit={setDraftEdit} onEditDetails={() => goTo(2)}
               headingId={headingId} headingRef={heading} />}
-          </section>
+          </section></>}
         </div>
       </div>
       <svg className={styles.filters} width="0" height="0" aria-hidden="true">
