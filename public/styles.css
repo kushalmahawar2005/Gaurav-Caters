@@ -745,6 +745,7 @@ sup { font: 400 .35em Poppins, sans-serif; vertical-align: top; position: relati
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--services-gap);
 }
+.service-swipe-hint { display: none; }
 .service-card {
   --service-highlighted: 0;
   --service-progress: calc(var(--service-highlighted) * 100%);
@@ -871,9 +872,24 @@ sup { font: 400 .35em Poppins, sans-serif; vertical-align: top; position: relati
   .service-heading h2 { font-size: clamp(36px, 5vw, 46px); }
 }
 @media (max-width: 585px) {
-  .offerings { --services-gap: 24px; }
-  .service-cards { grid-template-columns: minmax(0, 1fr); }
+  .service-cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+  }
+  .service-card { scroll-snap-align: start; scroll-snap-stop: always; }
+  .service-card:focus-visible { outline-offset: -3px; }
   .service-card:last-child { grid-column: auto; width: 100%; }
+  .service-swipe-hint {
+    display: block;
+    margin-top: 10px;
+    color: var(--copy);
+    font-size: 12px;
+    text-align: center;
+  }
   .service-heading h2 { font-size: clamp(30px, 7.8vw, 36px); }
 }
 @media (prefers-reduced-motion: no-preference) {

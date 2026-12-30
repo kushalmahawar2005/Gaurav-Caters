@@ -78,6 +78,7 @@ export default function HomeServices() {
             </a>
           ))}
         </div>
+        <p className="service-swipe-hint">Swipe to see more services</p>
       </div>
     </section>
   );
