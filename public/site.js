@@ -2,31 +2,57 @@
 
 const menuButton = document.querySelector('.menu-trigger');
 const menu = document.querySelector('.navigation');
+const menuPanel = menu.closest('.mobile-navigation');
+const menuClose = menuPanel.querySelector('.mobile-navigation-close');
+const lastMenuLink = menu.querySelector('a:last-of-type');
+const mobileMenu = matchMedia('(max-width: 920px)');
+const menuBackground = [...document.querySelectorAll('main, .footer, .skip-link, .masthead-inner > :not(.mobile-navigation)')]
+  .filter(element => !element.inert);
 
 function setMenu(open) {
   menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menu.classList.toggle('opened', open);
+  menuPanel.classList.toggle('opened', open);
+  menuPanel.inert = mobileMenu.matches && !open;
+  for (const element of menuBackground) element.inert = open;
+
+  if (open) {
+    menuPanel.setAttribute('role', 'dialog');
+    menuPanel.setAttribute('aria-modal', 'true');
+    menuPanel.setAttribute('aria-label', 'Site menu');
+    menuClose.focus({ preventScroll: true });
+  } else {
+    menuPanel.removeAttribute('role');
+    menuPanel.removeAttribute('aria-modal');
+    menuPanel.removeAttribute('aria-label');
+  }
 }
 
-menuButton.addEventListener('click', event => {
-  const open = !menu.classList.contains('opened');
-  setMenu(open);
-  if (open && event.detail === 0) menu.querySelector('a').focus({ preventScroll: true });
+function closeMenu() {
+  setMenu(false);
+  menuButton.focus({ preventScroll: true });
+}
+
+setMenu(false);
+menuButton.addEventListener('click', () => setMenu(true));
+menuClose.addEventListener('click', closeMenu);
+menu.addEventListener('click', event => {
+  if (menuPanel.classList.contains('opened') && event.target.closest('a[href]')) closeMenu();
 });
-document.addEventListener('click', event => {
-  if (!menuButton.contains(event.target)) setMenu(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.classList.contains('opened')) {
-    setMenu(false);
-    menuButton.focus({ preventScroll: true });
+menuPanel.addEventListener('keydown', event => {
+  if (!menuPanel.classList.contains('opened')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMenu();
+  } else if (event.key === 'Tab' && document.activeElement === (event.shiftKey ? menuClose : lastMenuLink)) {
+    event.preventDefault();
+    (event.shiftKey ? lastMenuLink : menuClose).focus();
   }
 });
-document.addEventListener('focusin', event => {
-  if (!event.target.closest('.masthead')) setMenu(false);
+mobileMenu.addEventListener('change', () => {
+  const wasOpen = menuPanel.classList.contains('opened');
+  setMenu(false);
+  if (wasOpen) (menu.querySelector('[aria-current]') || menu.querySelector('a')).focus({ preventScroll: true });
 });
-matchMedia('(max-width: 920px)').addEventListener('change', () => setMenu(false));
 
 // Navigation shared by the homepage carousel and the gallery.
 function addSlideControls(element, move, canSwipe = () => true) {
